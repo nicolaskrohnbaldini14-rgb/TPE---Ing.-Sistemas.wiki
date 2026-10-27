@@ -1,0 +1,8 @@
+- [Home](Home)
+- [1. Análisis y drivers](01-Analisis-y-drivers)
+- [2. Iteración 1](02-Iteracion-1)
+- [3. Iteración 2](03-Iteracion-2)
+- [4. Iteración 3](04-Iteracion-3)
+- [5. Iteración 4](05-Iteracion-4)
+- [6. Vista final](06-Vista-final)
+- ADRs: [0001](ADR-0001-microservicios-y-eventos) · [0002](ADR-0002-contenedores-multi-zona) · [0003](ADR-0003-correo-push-y-whitelist) · [0004](ADR-0004-adaptadores-y-modelo-comun) · [0005](ADR-0005-vista-precalculada-del-panel) · [0006](ADR-0006-analitica-separada) · [0007](ADR-0007-varias-regiones) · [0008](ADR-0008-oauth-solo-lectura) · [0009](ADR-0009-compartir-con-permisos)

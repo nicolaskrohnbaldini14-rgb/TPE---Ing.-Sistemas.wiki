@@ -1,0 +1,17 @@
+# ADR-0006: Analítica en una base separada
+
+**Estado:** Aceptada · **Fecha:** 2026-10-26 · **Iteración:** [3](04-Iteracion-3)
+
+## Contexto y problema
+El equipo de datos va a correr consultas analíticas pesadas (UC-8), y esas consultas no pueden frenar a los usuarios (CRN-2).
+
+## Opciones consideradas
+1. Consultar las bases del sistema
+2. Copiar los eventos a un data warehouse separado
+
+## Resultado
+**Elegida: opción 2**, porque las consultas pesadas corren en otra infraestructura y no afectan al panel.
+
+### Consecuencias
+- (+) No hay impacto en los usuarios.
+- (−) Los datos analíticos llegan con unos minutos de atraso.

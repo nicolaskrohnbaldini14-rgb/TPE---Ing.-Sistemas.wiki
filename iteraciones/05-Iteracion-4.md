@@ -1,0 +1,78 @@
+# Iteración 4 – Disponibilidad y seguridad
+
+## Paso 1 – Insumos
+Las iteraciones 1 a 3. Hoy todo corre en una sola región, en 3 zonas.
+
+## Paso 2 – Objetivo
+Llegar a ≤ 5 min/mes sin servicio a nivel global, proteger el acceso a los correos y a los itinerarios compartidos, y preparar el sistema para varios países.
+**Drivers:** QA-3, QA-6, QA-8, CON-3.
+
+## Paso 3 – Elementos a refinar
+Despliegue, Mail Connector y un nuevo Sharing Service.
+
+## Paso 4 – Conceptos de diseño
+
+| Driver | Alternativa | Pros | Contras | Elegida |
+|---|---|---|---|---|
+| QA-3, QA-8 | Una sola región con backups | Barato | Si se cae la región, se tarda horas en volver | ✘ |
+| QA-3, QA-8 | **Varias regiones: cada usuario en su región, con una copia en otra región que toma el control si la primera cae** | Una caída afecta a pocos usuarios y se recupera en minutos; sirve para operar en varios países | Más costo; al conmutar se pueden perder unos segundos de datos | ✔ |
+| QA-6 (correo) | Pedir la contraseña del correo | Funciona con todo | Guardamos contraseñas: inaceptable | ✘ |
+| QA-6 (correo) | **OAuth de solo lectura, con los tokens cifrados** | Nunca vemos la contraseña y el usuario puede revocar el acceso | Trámite de aprobación con Google/Microsoft | ✔ |
+| QA-6 (compartir) | Link público | Fácil | Si se reenvía, lo ve cualquiera | ✘ |
+| QA-6 (compartir) | **Lista de personas designadas + login obligatorio** | Solo ven los designados, aunque el link circule | El invitado necesita una cuenta | ✔ |
+
+> **Aclaración (tácticas):** disponibilidad → *Active Redundancy* entre zonas, *Passive Redundancy* entre regiones y *Heartbeat* para detectar la caída. Seguridad → *Authenticate Actors*, *Authorize Actors*, *Encrypt Data* y *Revoke Access*. Para la internacionalización (QA-8), además de las regiones, los textos van en archivos de traducción y las horas se guardan en UTC.
+
+## Paso 5 – Instanciación
+
+| Elemento | Responsabilidad | QA |
+|---|---|---|
+| Ruteo global (DNS con chequeo de salud) | Mandar a cada usuario a su región y desviarlo si esa región cae | QA-3, QA-8 |
+| Región de respaldo | Copia de los datos de otra región, lista para tomar el control | QA-3 |
+| Mail Connector | Conectar el correo por OAuth de solo lectura y guardar los tokens cifrados | QA-6 |
+| Sharing Service | Guardar quién puede ver cada viaje y verificarlo en cada acceso | QA-6 |
+
+## Paso 6 – Vistas y decisiones
+
+**Vista de despliegue**
+
+```mermaid
+flowchart TB
+    U(["Viajeros"]) --> DNS["Ruteo global"]
+    DNS -- "usuarios de América" --> R1["Región América<br/>(todos los servicios, 3 zonas)"]
+    DNS -- "usuarios de Europa" --> R2["Región Europa<br/>(todos los servicios, 3 zonas)"]
+    R1 -. "copia de datos" .-> R1b["Respaldo de América"]
+    DNS -. "si cae América" .-> R1b
+```
+
+**Leyenda:** caja = región cloud (nodo de despliegue); flecha llena = tráfico normal; punteada = replicación o desvío ante una falla.
+
+**Secuencia – Abrir un itinerario compartido**
+
+```mermaid
+sequenceDiagram
+    participant P as Persona con el link
+    participant GW as Gateway
+    participant SH as Sharing Service
+    P->>GW: abre el link (con login)
+    GW->>SH: ¿está designada?
+    alt designada
+      SH-->>P: ve el itinerario
+    else no designada
+      SH-->>P: 403 (acceso denegado)
+    end
+```
+
+**Decisiones:** [ADR-0007](ADR-0007-varias-regiones), [ADR-0008](ADR-0008-oauth-solo-lectura), [ADR-0009](ADR-0009-compartir-con-permisos).
+
+## Paso 7 – Análisis
+
+| Driver | Estado |
+|---|---|
+| QA-3, QA-6, QA-8, CON-3 | Cubiertos |
+
+**Tradeoffs:**
+- Disponibilidad contra consistencia: la copia entre regiones no es instantánea.
+- Seguridad contra usabilidad: el invitado tiene que iniciar sesión.
+
+**Kanban final:** todos los drivers quedan cubiertos. El módulo avanzado queda para la 2ª entrega.
