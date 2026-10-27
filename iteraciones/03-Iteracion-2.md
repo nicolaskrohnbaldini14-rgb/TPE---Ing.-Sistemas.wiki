@@ -12,13 +12,11 @@ Servicios de ingesta e Itinerary Service.
 
 ## Paso 4 – Conceptos de diseño
 
-| Driver | Alternativa | Pros | Contras | Elegida |
-|---|---|---|---|---|
-| UC-2, QA-1 | Revisar todos los buzones cada pocos minutos | Funciona con cualquier proveedor | Muchísimas consultas, y los proveedores las limitan | ✘ |
-| UC-2, QA-1 | **Aviso del proveedor de correo (push), con revisión periódica solo si no hay aviso** | Se entera en segundos | Dos mecanismos para mantener | ✔ |
-| UC-3, QA-1 | **Filtrar por remitente (whitelist) antes de leer el correo entero** | Se procesan solo los correos de viaje | Se puede escapar un remitente desconocido | ✔ |
-| QA-5, QA-7 | Cada servicio entiende el formato de cada proveedor | Nada intermedio | Un cambio externo rompe varios servicios | ✘ |
-| QA-5, QA-7 | **Un adaptador por proveedor + un modelo común de reserva** | El núcleo conoce un solo formato; un proveedor o un medio nuevo = un módulo nuevo | Una traducción más | ✔ |
+| Driver | Alternativa | Pros | Contras |
+|---|---|---|---|
+| UC-2, QA-1 | **Aviso del proveedor de correo (push), con revisión periódica solo si no hay aviso** | Se entera en segundos | Dos mecanismos para mantener |
+| UC-3, QA-1 | **Filtrar por remitente (whitelist) antes de leer el correo entero** | Se procesan solo los correos de viaje | Se puede escapar un remitente desconocido |
+| QA-5, QA-7 | **Un adaptador por proveedor + un modelo común de reserva** | El núcleo conoce un solo formato; un proveedor o un medio nuevo = un módulo nuevo | Una traducción más |
 
 > **Aclaración (tácticas):** el filtro por whitelist es *Limit Event Response*: se descarta lo que no sirve antes de gastar en procesarlo. El adaptador es *Use an Intermediary* + *Tailor Interface*, y cada medio de transporte entra como un plugin (*Defer Binding*). Con los terceros pasa lo mismo que con el correo: si el proveedor avisa por webhook se usa eso, y si no, se le consulta seguido para los viajes próximos.
 
