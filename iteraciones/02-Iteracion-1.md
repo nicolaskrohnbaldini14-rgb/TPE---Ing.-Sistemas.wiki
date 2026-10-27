@@ -1,7 +1,7 @@
 # Iteración 1 – Estructura general
 
 ## Paso 1 – Insumos
-Drivers de la [página 1](01-Analisis-y-drivers) 
+Drivers de la [página 1](01-Analisis-y-drivers).
 Sistema greenfield: no hay arquitectura previa.
 
 ## Paso 2 – Objetivo
