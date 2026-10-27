@@ -44,7 +44,7 @@ Despliegue, Mail Connector y un nuevo módulo Sharing.
 | Una versión de la app por país | — (una copia del código por país) | Cada país se adapta como quiera | Muchas versiones para mantener | ✘ |
 | **Textos en archivos de traducción, configuración por país (idioma, moneda, zona horaria) y horas guardadas en UTC** | *Defer Binding* (configuración al ejecutar) | Un país nuevo es agregar archivos y configuración, sin tocar código | Hay que mantener las traducciones | ✔ |
 
-> **Aclaración (tácticas):** disponibilidad → *Active Redundancy* entre zonas, *Passive Redundancy* entre regiones y *Heartbeat* para detectar la caída. Seguridad → *Authenticate Actors*, *Authorize Actors*, *Encrypt Data* y *Revoke Access*. Internacionalización → *Defer Binding*: el idioma y el formato se eligen al ejecutar, según la configuración del país.
+> **Aclaración (tácticas):** Internacionalización → *Defer Binding*: el idioma y el formato se eligen al ejecutar, según la configuración del país.
 
 ## Paso 5 – Instanciación
 
