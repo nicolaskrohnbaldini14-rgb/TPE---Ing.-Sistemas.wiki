@@ -11,6 +11,7 @@ Diseño de Sistemas de Software – FCEx UNICEN
 4. [Iteración 3 – Panel de viajes](04-Iteracion-3)
 5. [Iteración 4 – Disponibilidad y seguridad](05-Iteracion-4)
 6. [Vista final](06-Vista-final)
+7. [Prototipo – Monolito modular](07-Prototipo)
 
 ## ADRs
 
@@ -25,6 +26,7 @@ Diseño de Sistemas de Software – FCEx UNICEN
 | [0007](ADR-0007-varias-regiones) | Despliegue en varias regiones | 4 |
 | [0008](ADR-0008-oauth-solo-lectura) | Acceso al correo con OAuth de solo lectura | 4 |
 | [0009](ADR-0009-compartir-con-permisos) | Compartir itinerarios con permisos explícitos | 4 |
+| [0010](ADR-0010-prototipo-monolito-modular) | El prototipo se implementa como monolito modular | Prototipo |
 
 ## Integrantes
 
