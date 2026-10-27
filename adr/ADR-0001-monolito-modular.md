@@ -3,7 +3,7 @@
 **Estado:** Aceptada · **Fecha:** 2026-10-27 · **Iteración:** [1](02-Iteracion-1)
 
 ## Contexto y problema
-Trotamundos es una startup que arranca: necesita una estructura simple de construir y operar, que separe bien las responsabilidades (ingesta, itinerario, panel) y que aguante los picos de tráfico (CRN-1, QA-4). ¿Qué estilo usamos?
+Trotamundos es una startup que arranca: necesita una estructura simple de construir y operar, que separe bien las responsabilidades (ingesta, itinerario, panel) y que aguante los picos de tráfico (CRN-1, QA-5). ¿Qué estilo usamos?
 
 ## Opciones consideradas
 1. Monolito en capas
@@ -20,7 +20,7 @@ Reglas de los módulos:
 
 ### Consecuencias
 - (+) Mucho más simple de operar que los microservicios.
-- (+) Agregar un medio de transporte es agregar un módulo (QA-7).
+- (+) Agregar un medio de transporte es agregar un módulo (QA-10).
 - (+) Si en el futuro hace falta, un módulo se puede separar como microservicio sin rediseñar.
 - (−) Todas las réplicas escalan juntas: no se puede escalar solo la ingesta.
 - (−) Una falla grave del proceso afecta a todos los módulos de esa réplica (se mitiga con varias réplicas en 3 zonas, ADR-0002).

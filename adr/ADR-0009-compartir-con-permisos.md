@@ -3,7 +3,7 @@
 **Estado:** Aceptada · **Fecha:** 2026-10-26 · **Iteración:** [4](05-Iteracion-4)
 
 ## Contexto y problema
-Se tienen que poder compartir itinerarios (incluso en redes sociales) y que solo los vean las personas designadas (QA-6).
+Se tienen que poder compartir itinerarios (incluso en redes sociales) y que solo los vean las personas designadas (QA-9).
 
 ## Opciones consideradas
 1. Link público

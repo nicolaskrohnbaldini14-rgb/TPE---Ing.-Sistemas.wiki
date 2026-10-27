@@ -3,7 +3,7 @@
 **Estado:** Aceptada · **Fecha:** 2026-10-26 · **Iteración:** [3](04-Iteracion-3)
 
 ## Contexto y problema
-El panel tiene que responder en ≤ 800 ms (QA-2), incluso en los picos de una disrupción, que es justo cuando más reservas cambian (QA-4).
+El panel tiene que responder en ≤ 800 ms (QA-2), incluso en los picos de una disrupción, que es justo cuando más reservas cambian (QA-5).
 
 ## Opciones consideradas
 1. Armar el panel consultando la base de Itinerary en cada pedido

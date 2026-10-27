@@ -3,7 +3,7 @@
 **Estado:** Aceptada · **Fecha:** 2026-10-26 · **Iteración:** [4](05-Iteracion-4)
 
 ## Contexto y problema
-El sistema es global y tolera como máximo 5 min/mes sin servicio (QA-3, QA-8, CON-3). Con una sola región, si la región se cae, se cae todo.
+El sistema es global y tolera como máximo 5 min/mes sin servicio (QA-4, CON-3). Con una sola región, si la región se cae, se cae todo.
 
 ## Opciones consideradas
 1. Una región con backups en otra

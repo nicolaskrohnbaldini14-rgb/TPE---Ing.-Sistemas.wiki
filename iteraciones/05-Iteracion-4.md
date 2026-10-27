@@ -5,14 +5,14 @@ Las iteraciones 1 a 3. Hoy todo corre en una sola región, en 3 zonas.
 
 ## Paso 2 – Objetivo
 Llegar a ≤ 5 min/mes sin servicio a nivel global, proteger el acceso a los correos y a los itinerarios compartidos, y preparar el sistema para varios países.
-**Drivers:** QA-3, QA-6, QA-8, CON-3.
+**Drivers:** QA-4, QA-8, QA-9, QA-12, CON-3.
 
 ## Paso 3 – Elementos a refinar
 Despliegue, Mail Connector y un nuevo módulo Sharing.
 
 ## Paso 4 – Conceptos de diseño
 
-**Decisión 1 – Cómo sobrevivir a la caída de una región** (QA-3, QA-8)
+**Decisión 1 – Cómo sobrevivir a la caída de una región** (QA-4, CON-3)
 
 | Alternativa | Pros | Contras | Elegida |
 |---|---|---|---|
@@ -20,7 +20,7 @@ Despliegue, Mail Connector y un nuevo módulo Sharing.
 | Una base de datos global sobre la que escriben todas las regiones | Los datos son siempre iguales en todo el mundo | Muy cara, y cada escritura tarda más por la distancia entre regiones | ✘ |
 | **Varias regiones: cada usuario en su región, con una copia en otra región que toma el control si la primera cae** | Una caída afecta a pocos usuarios y se recupera en minutos; sirve para operar en varios países | Más costo; al conmutar se pueden perder unos segundos de datos | ✔ |
 
-**Decisión 2 – Cómo acceder al correo** (QA-6)
+**Decisión 2 – Cómo acceder al correo** (QA-8)
 
 | Alternativa | Pros | Contras | Elegida |
 |---|---|---|---|
@@ -28,24 +28,33 @@ Despliegue, Mail Connector y un nuevo módulo Sharing.
 | Que el usuario genere una "contraseña de aplicación" para Trotamundos | No guardamos su contraseña principal | La tiene que crear a mano, y da acceso completo al buzón, no solo de lectura | ✘ |
 | **OAuth de solo lectura, con los tokens cifrados** | Nunca vemos la contraseña y el usuario puede revocar el acceso | Trámite de aprobación con Google/Microsoft | ✔ |
 
-**Decisión 3 – Cómo compartir solo con personas designadas** (QA-6)
+**Decisión 3 – Cómo compartir solo con personas designadas** (QA-9)
 
 | Alternativa | Pros | Contras | Elegida |
 |---|---|---|---|
 | Link público | Fácil | Si se reenvía, lo ve cualquiera | ✘ |
 | Link protegido con un código | No hace falta cuenta | Si se reenvía el link junto con el código, lo ve cualquiera | ✘ |
-| **Lista de personas designadas + login obligatorio** | Solo ven los designados, aunque el link circule | El invitado necesita una cuenta | ✔ |
+| **Lista de personas designadas + login obligatorio** | Solo ven los designados, aunque el link circule; el link se puede publicar en redes sin exponer datos | El invitado necesita una cuenta | ✔ |
 
-> **Aclaración (tácticas):** disponibilidad → *Active Redundancy* entre zonas, *Passive Redundancy* entre regiones y *Heartbeat* para detectar la caída. Seguridad → *Authenticate Actors*, *Authorize Actors*, *Encrypt Data* y *Revoke Access*. Para la internacionalización (QA-8), además de las regiones, los textos van en archivos de traducción y las horas se guardan en UTC.
+**Decisión 4 – Cómo abrir un país nuevo sin cambiar código** (QA-12)
+
+| Alternativa | Pros | Contras | Elegida |
+|---|---|---|---|
+| Textos, monedas y formatos escritos en el código | Nada que configurar | Cada país nuevo obliga a cambiar el código | ✘ |
+| Una versión de la app por país | Cada país se adapta como quiera | Muchas versiones para mantener | ✘ |
+| **Textos en archivos de traducción, configuración por país (idioma, moneda, zona horaria) y horas guardadas en UTC** | Un país nuevo es agregar archivos y configuración, sin tocar código | Hay que mantener las traducciones | ✔ |
+
+> **Aclaración (tácticas):** disponibilidad → *Active Redundancy* entre zonas, *Passive Redundancy* entre regiones y *Heartbeat* para detectar la caída. Seguridad → *Authenticate Actors*, *Authorize Actors*, *Encrypt Data* y *Revoke Access*. Internacionalización → *Defer Binding*: el idioma y el formato se eligen al ejecutar, según la configuración del país.
 
 ## Paso 5 – Instanciación
 
 | Elemento | Responsabilidad | QA |
 |---|---|---|
-| Ruteo global (DNS con chequeo de salud) | Mandar a cada usuario a su región y desviarlo si esa región cae | QA-3, QA-8 |
-| Región de respaldo | Copia de los datos de otra región, lista para tomar el control | QA-3 |
-| Mail Connector | Conectar el correo por OAuth de solo lectura y guardar los tokens cifrados | QA-6 |
-| Sharing | Guardar quién puede ver cada viaje y verificarlo en cada acceso | QA-6 |
+| Ruteo global (DNS con chequeo de salud) | Mandar a cada usuario a su región y desviarlo si esa región cae | QA-4 |
+| Región de respaldo | Copia de los datos de otra región, lista para tomar el control | QA-4 |
+| Mail Connector | Conectar el correo por OAuth de solo lectura y guardar los tokens cifrados | QA-8 |
+| Sharing | Guardar quién puede ver cada viaje, verificarlo en cada acceso y generar el link para redes | QA-9 |
+| Configuración por país | Archivos de traducción e idioma, moneda y zona horaria de cada país | QA-12 |
 
 ## Paso 6 – Vistas y decisiones
 
@@ -84,7 +93,7 @@ sequenceDiagram
 
 | Driver | Estado |
 |---|---|
-| QA-3, QA-6, QA-8, CON-3 | Cubiertos |
+| QA-4, QA-8, QA-9, QA-12, CON-3 | Cubiertos |
 
 **Tradeoffs:**
 - Disponibilidad contra consistencia: la copia entre regiones no es instantánea.
@@ -94,6 +103,6 @@ sequenceDiagram
 
 | No abordado | Parcialmente abordado | Abordado |
 |---|---|---|
-| — | — | UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-1, QA-2, QA-3, QA-4, QA-5, QA-6, QA-7, QA-8<br>CON-1, CON-2, CON-3<br>CRN-1, CRN-2 |
+| — | — | UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-1, QA-2, QA-3, QA-4, QA-5, QA-6, QA-7, QA-8, QA-9, QA-10, QA-11, QA-12<br>CON-1, CON-2, CON-3<br>CRN-1, CRN-2 |
 
 Todos los drivers quedan abordados. El módulo avanzado queda para la 2ª entrega.

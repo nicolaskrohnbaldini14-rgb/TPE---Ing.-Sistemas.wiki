@@ -3,7 +3,7 @@
 **Estado:** Aceptada · **Fecha:** 2026-10-26 · **Iteración:** [4](05-Iteracion-4)
 
 ## Contexto y problema
-Hay que garantizar un acceso seguro y autorizado a los correos de los usuarios (QA-6).
+Hay que garantizar un acceso seguro y autorizado a los correos de los usuarios (QA-8).
 
 ## Opciones consideradas
 1. Pedir el usuario y la contraseña del correo

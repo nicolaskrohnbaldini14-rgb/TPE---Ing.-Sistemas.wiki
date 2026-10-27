@@ -4,15 +4,15 @@
 Las iteraciones 1 y 2. Itinerary ya publica cada cambio como evento.
 
 ## Paso 2 – Objetivo
-Diseñar la lectura del panel para que responda rápido aun en picos, y resolver la gestión manual, el archivado y la analítica.
-**Drivers:** UC-1, UC-5, UC-6, UC-8, QA-2, QA-4, CRN-2.
+Diseñar la lectura del panel para que responda rápido en web y en móvil aun en picos, aprovechar el GPS del móvil, y resolver la gestión manual, el archivado y la analítica.
+**Drivers:** UC-1, UC-5, UC-6, UC-8, QA-2, QA-3, QA-5, QA-11, CRN-2.
 
 ## Paso 3 – Elementos a refinar
 Módulos de lectura, Itinerary y API Gateway.
 
 ## Paso 4 – Conceptos de diseño
 
-**Decisión 1 – Cómo leer el panel rápido** (QA-2, QA-4)
+**Decisión 1 – Cómo leer el panel rápido** (UC-1, QA-2, QA-5)
 
 | Alternativa | Pros | Contras | Elegida |
 |---|---|---|---|
@@ -20,7 +20,7 @@ Módulos de lectura, Itinerary y API Gateway.
 | Una caché (Redis) delante de la base que guarda las consultas recientes | Muy rápida cuando el dato está en la caché | En una disrupción cambian muchas reservas a la vez y la caché se vacía justo en el pico | ✘ |
 | **Vista precalculada del panel por usuario (CQRS), actualizada por eventos** | Leer el panel es una sola lectura; escala fácil | Tarda unos segundos en reflejar un cambio | ✔ |
 
-**Decisión 2 – Primer contenido rápido en el móvil** (QA-2)
+**Decisión 2 – Primer contenido rápido en el móvil** (QA-3)
 
 | Alternativa | Pros | Contras | Elegida |
 |---|---|---|---|
@@ -36,7 +36,15 @@ Módulos de lectura, Itinerary y API Gateway.
 | Una réplica de la base solo para analítica | Aísla la carga | El formato no está pensado para análisis (tablas operativas) | ✘ |
 | **Copiar los eventos a una base analítica separada** | No afecta a los usuarios | Los datos llegan con unos minutos de atraso | ✔ |
 
-> **Aclaración (tácticas):** la vista precalculada y la base analítica aplican *Maintain Multiple Copies of Data*. Es "precalcular el panel una vez" en lugar de "armarlo cada vez que alguien lo pide". Para los picos (QA-4) se suma el autoescalado de la iteración 1 (*Increase Resources*).
+**Decisión 4 – Cómo aprovechar el GPS del móvil** (QA-11, CON-1)
+
+| Alternativa | Pros | Contras | Elegida |
+|---|---|---|---|
+| Solo una web adaptada al celular | Un único código para todo | El acceso al GPS y a las notificaciones es limitado | ✘ |
+| Dos apps nativas (una para iOS y otra para Android) | Acceso completo al GPS y a todo el celular | Dos códigos para mantener | ✘ |
+| **Una app multiplataforma (por ej. Flutter o React Native)** | Un solo código para iOS y Android, con acceso al GPS y a las notificaciones | Algo menos fluida que una app nativa | ✔ |
+
+> **Aclaración (tácticas):** la vista precalculada, la caché de la app y la base analítica aplican *Maintain Multiple Copies of Data*. Es "precalcular el panel una vez" en lugar de "armarlo cada vez que alguien lo pide". Para los picos (QA-5) se suma el autoescalado de la iteración 1 (*Increase Resources*).
 
 **UC-5 y UC-6:** la carga manual entra directo a Itinerary, que publica el cambio como cualquier otro. El archivado es una tarea programada dentro de Itinerary que archiva los viajes ya terminados.
 
@@ -44,8 +52,9 @@ Módulos de lectura, Itinerary y API Gateway.
 
 | Elemento | Responsabilidad | QA |
 |---|---|---|
-| Dashboard Query | Mantener y servir un documento de panel por usuario | QA-2, QA-4 |
+| Dashboard Query | Mantener y servir un documento de panel por usuario | QA-2, QA-5 |
 | View Store | Base clave-valor con el panel de cada usuario | QA-2 |
+| App móvil (multiplataforma) | Mostrar el último panel guardado al abrir y usar el GPS para indicar cómo llegar a la próxima reserva | QA-3, QA-11 |
 | Itinerary | Carga manual (UC-5) y archivado automático (UC-6) | — |
 | Notification | Avisar al usuario cuando cambia una reserva (cierra QA-1) | QA-1 |
 | Data Warehouse | Base separada para las consultas analíticas | CRN-2 |
@@ -89,7 +98,7 @@ sequenceDiagram
 |---|---|
 | UC-1, UC-5, UC-6, UC-8 | Cubiertos |
 | QA-1 | Cubierto (el cambio llega al panel y se notifica) |
-| QA-2, QA-4, CRN-2 | Cubiertos |
+| QA-2, QA-3, QA-5, QA-11, CRN-2 | Cubiertos |
 
 **Tradeoff:** performance contra consistencia: el panel puede tardar unos segundos en mostrar un cambio. Es aceptable porque QA-1 da 5 minutos.
 
@@ -97,4 +106,4 @@ sequenceDiagram
 
 | No abordado | Parcialmente abordado | Abordado |
 |---|---|---|
-| QA-6, QA-8<br>CON-3 | QA-3 | UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-1, QA-2, QA-4, QA-5, QA-7<br>CON-1, CON-2<br>CRN-1, CRN-2 |
+| QA-8, QA-9, QA-12<br>CON-3 | QA-4 | UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-1, QA-2, QA-3, QA-5, QA-6, QA-7, QA-10, QA-11<br>CON-1, CON-2<br>CRN-1, CRN-2 |

@@ -3,7 +3,7 @@
 **Estado:** Aceptada · **Fecha:** 2026-10-26 · **Iteración:** [2](03-Iteracion-2)
 
 ## Contexto y problema
-Hay que escanear el correo de millones de usuarios y que las reservas aparezcan en ≤ 5 min (UC-2, UC-3, QA-1). La mayoría de los correos no son de viajes.
+Hay que escanear el correo de millones de usuarios y que las reservas aparezcan en ≤ 5 min (UC-2, UC-3, QA-1, QA-7). La mayoría de los correos no son de viajes.
 
 ## Opciones consideradas
 1. Revisar todos los buzones periódicamente y procesar todos los correos

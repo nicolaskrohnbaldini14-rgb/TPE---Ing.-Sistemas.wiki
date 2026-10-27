@@ -47,18 +47,22 @@ Son los requerimientos funcionales del enunciado, uno por uno.
 
 ## 1.4 Escenarios de atributos de calidad
 
-Hay uno por cada atributo del enunciado. Prioridad = (negocio, dificultad técnica).
+Cada escenario tiene **un solo estímulo y una sola medida**, y se ataca como un driver individual. Un mismo atributo tiene varios escenarios solo cuando cada uno se resuelve con un elemento o una táctica distinta; si no, se escriben como uno solo (por ejemplo, compartir en redes sociales queda dentro de QA-9). Prioridad = (negocio, dificultad técnica).
 
 | ID | Atributo | Fuente | Estímulo | Artefacto | Ambiente | Respuesta | Medida | Prioridad |
 |---|---|---|---|---|---|---|---|---|
 | QA-1 | Performance (actualizaciones) | Proveedor externo | Genera un cambio en una reserva | Sistema | Normal | El cambio aparece en el panel | ≤ 5 min | (A, A) |
-| QA-2 | Performance (respuesta) | Viajero | Abre el panel | Web / app móvil | Normal | Se muestra el panel | Web ≤ 800 ms; móvil: primer contenido < 1,4 s | (A, M) |
-| QA-3 | Disponibilidad | Falla interna | Se cae un servidor, una zona o una región | Sistema | Normal | Sigue atendiendo | ≤ 5 min/mes de inactividad del servicio | (A, A) |
-| QA-4 | Escalabilidad | Muchos viajeros | Pico de tráfico por una disrupción masiva | Sistema | Operando en pico | Agrega capacidad y sigue atendiendo | Tiempo de procesamiento sin aumentar más del 10% respecto a la operación normal; 0 eventos perdidos| (A, A) |
-| QA-5 | Interoperabilidad | Proveedor de viaje o de correo | Envía datos en su propio formato | Integración | Normal | Se incorporan al viaje | 99% de información intercambiada correctamente | (A, M) |
-| QA-6 | Seguridad | Persona no autorizada | Intenta leer correos o un itinerario compartido | Correos e itinerarios | Normal | Se niega el acceso | 100 % de los accesos ajenos bloqueados, 0 datos expuestos | (A, A) |
-| QA-7 | Evolucionabilidad | Desarrollador | Agrega un medio de transporte nuevo | Código | Desarrollo | Se agrega sin cambiar el núcleo | ≤ 30 días-persona para la modificación; 0 minutos sin servicio | (A, M) |
-| QA-8 | Usabilidad / internacionalización | Mercado | Se abre a un país nuevo | Sistema | Despliegue | Opera en ese mercado | 0% de líneas de código modificadas, 0 minutos sin servicio | (M, M) |
+| QA-2 | Performance (web) | Viajero | Abre el panel en la web | Web + sistema | Normal | Se muestra el panel | ≤ 800 ms | (A, M) |
+| QA-3 | Performance (móvil) | Viajero | Abre la app móvil | App móvil | Normal | Se muestra el primer contenido | < 1,4 s | (A, M) |
+| QA-4 | Disponibilidad | Falla interna | Se cae un servidor, una zona o una región | Sistema | Normal | Sigue atendiendo | ≤ 5 min/mes de inactividad del servicio | (A, A) |
+| QA-5 | Escalabilidad | Muchos viajeros | Pico de tráfico por una disrupción masiva | Sistema | Operando en pico | Agrega capacidad y sigue atendiendo | Tiempo de procesamiento sin aumentar más del 10% respecto a la operación normal; 0 eventos perdidos | (A, A) |
+| QA-6 | Interoperabilidad (proveedores de viaje) | Aerolínea, hotel o arrendadora | Envía una reserva o un cambio en su propio formato | Integración | Normal | Se incorpora al viaje | 99% de información intercambiada correctamente | (A, M) |
+| QA-7 | Interoperabilidad (correo) | Proveedor de correo | Entrega un correo de viaje nuevo | Integración | Normal | La reserva se incorpora al viaje | 99% de información intercambiada correctamente | (A, M) |
+| QA-8 | Seguridad (correos) | Persona no autorizada | Intenta leer los correos de un usuario | Correos | Normal | Se niega el acceso | 100 % de los accesos ajenos bloqueados, 0 datos expuestos | (A, A) |
+| QA-9 | Seguridad (itinerarios compartidos) | Persona no designada | Abre el link de un itinerario compartido (por ejemplo, publicado en una red social) | Itinerarios | Normal | Se niega el acceso | 100 % de los accesos ajenos bloqueados, 0 datos expuestos | (A, M) |
+| QA-10 | Evolucionabilidad | Desarrollador | Agrega un medio de transporte nuevo | Código | Desarrollo | Se agrega sin cambiar el núcleo | ≤ 30 días-persona para la modificación; 0 minutos sin servicio | (A, M) |
+| QA-11 | Usabilidad | Viajero en destino | Abre la app para ir a su próxima reserva | App móvil | Normal | Se muestra cómo llegar desde su ubicación (GPS) | Sin cargar la dirección a mano | (M, M) |
+| QA-12 | Internacionalización | Mercado | Se abre a un país nuevo | Sistema | Despliegue | Opera en ese mercado | 0% de líneas de código modificadas, 0 minutos sin servicio | (M, M) |
 
 ## 1.5 Restricciones
 
@@ -83,8 +87,8 @@ Hay uno por cada atributo del enunciado. Prioridad = (negocio, dificultad técni
 
 | Iteración | Objetivo | Drivers |
 |---|---|---|
-| 1 | Estructura general | CRN-1, QA-4, CON-1 |
-| 2 | Ingesta de reservas | UC-2, UC-3, UC-4, UC-7, QA-1, QA-5, QA-7, CON-2 |
-| 3 | Panel de viajes | UC-1, UC-5, UC-6, UC-8, QA-2, QA-4, CRN-2 |
-| 4 | Disponibilidad y seguridad | QA-3, QA-6, QA-8, CON-3 |
+| 1 | Estructura general | CRN-1, QA-5, CON-1 |
+| 2 | Ingesta de reservas | UC-2, UC-3, UC-4, UC-7, QA-1, QA-6, QA-7, QA-10, CON-2 |
+| 3 | Panel de viajes | UC-1, UC-5, UC-6, UC-8, QA-2, QA-3, QA-5, QA-11, CRN-2 |
+| 4 | Disponibilidad y seguridad | QA-4, QA-8, QA-9, QA-12, CON-3 |
 

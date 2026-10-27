@@ -3,7 +3,7 @@
 **Estado:** Aceptada · **Fecha:** 2026-10-26 · **Iteración:** [2](03-Iteracion-2)
 
 ## Contexto y problema
-Cada aerolínea, hotel, rentadora y agencia tiene su propio formato (QA-5), y en el futuro se van a sumar medios de transporte nuevos (QA-7).
+Cada aerolínea, hotel, rentadora y agencia tiene su propio formato (QA-6), y en el futuro se van a sumar medios de transporte nuevos (QA-10).
 
 ## Opciones consideradas
 1. Que cada módulo entienda el formato de cada proveedor
@@ -15,5 +15,5 @@ Cada aerolínea, hotel, rentadora y agencia tiene su propio formato (QA-5), y en
 
 ### Consecuencias
 - (+) Un cambio en la API de un proveedor solo toca su adaptador.
-- (+) Para sumar trenes o autobuses no hace falta tocar el núcleo (QA-7).
+- (+) Para sumar trenes o autobuses no hace falta tocar el núcleo (QA-10).
 - (−) Hay una traducción más en el camino.

@@ -5,22 +5,22 @@ Drivers de la [página 1](01-Analisis-y-drivers)
 Sistema greenfield: no hay arquitectura previa.
 
 ## Paso 2 – Objetivo
-Definir la estructura general del sistema. **Drivers:** CRN-1, QA-4 (Escalabilidad), CON-1 (Web + Móvil).
+Definir la estructura general del sistema. **Drivers:** CRN-1, QA-5 (Escalabilidad), CON-1 (Web + Móvil).
 
 ## Paso 3 – Elementos a refinar
 El sistema completo.
 
 ## Paso 4 – Conceptos de diseño
 
-**Decisión 1 – Estilo general** (CRN-1, QA-4)
+**Decisión 1 – Estilo general** (CRN-1, QA-5)
 
 | Alternativa | Pros | Contras | Elegida |
 |---|---|---|---|
-| Monolito en capas | Simple de construir y desplegar | Todo el código queda mezclado en tres capas: agregar un medio de transporte toca todo (QA-7) | ✘ |
+| Monolito en capas | Simple de construir y desplegar | Todo el código queda mezclado en tres capas: agregar un medio de transporte toca todo (QA-10) | ✘ |
 | **Monolito modular + bus de eventos interno** | Un solo programa: simple de desarrollar y operar; los módulos tienen fronteras claras; si hace falta, se puede partir después | Las réplicas escalan juntas: no se puede escalar la ingesta aparte del panel | ✔ |
 | Microservicios + bus de eventos | Cada parte escala y falla por separado | Muchas piezas para operar y monitorear; demasiado para una startup que arranca | ✘ |
 
-**Decisión 2 – Dónde corre el sistema** (QA-4)
+**Decisión 2 – Dónde corre el sistema** (QA-5)
 
 | Alternativa | Pros | Contras | Elegida |
 |---|---|---|---|
@@ -28,7 +28,7 @@ El sistema completo.
 | Máquinas virtuales con autoescalado | Simples de entender | Escalan lento (tardan minutos en arrancar) | ✘ |
 | **Contenedores con autoescalado en 3 zonas** | Agregan réplicas del monolito solos y reemplazan las caídas | Hay que aprender Kubernetes | ✔ |
 
-> **Aclaración:** elegimos el monolito modular porque es una startup: un solo programa es mucho más simple de construir y operar, y los módulos mantienen separadas las responsabilidades. Para soportar los picos (QA-4) se corren **varias réplicas iguales del monolito** y se agregan más cuando sube el tráfico (*Increase Resources*). El costo es que no se puede escalar solo la ingesta: se escala todo junto.
+> **Aclaración:** elegimos el monolito modular porque es una startup: un solo programa es mucho más simple de construir y operar, y los módulos mantienen separadas las responsabilidades. Para soportar los picos (QA-5) se corren **varias réplicas iguales del monolito** y se agregan más cuando sube el tráfico (*Increase Resources*). El costo es que no se puede escalar solo la ingesta: se escala todo junto.
 
 ## Paso 5 – Instanciación y designación de responsabilidades
 
@@ -72,8 +72,8 @@ flowchart LR
 |---|---|
 | CRN-1 | Cubierto |
 | CON-1 | Cubierto |
-| QA-4 | Parcial (falta el panel, en la iteración 3) |
-| QA-3 | Parcial (réplicas en 3 zonas; faltan las regiones, en la iteración 4) |
+| QA-5 | Parcial (falta el panel, en la iteración 3) |
+| QA-4 | Parcial (réplicas en 3 zonas; faltan las regiones, en la iteración 4) |
 
 **Tradeoff:** ganamos simplicidad de desarrollo y operación, pero perdemos la posibilidad de escalar o aislar fallas por módulo: si un módulo consume muchos recursos, afecta a los demás en esa réplica.
 
@@ -81,4 +81,4 @@ flowchart LR
 
 | No abordado | Parcialmente abordado | Abordado |
 |---|---|---|
-| UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-1, QA-2, QA-5, QA-6, QA-7, QA-8<br>CON-2, CON-3<br>CRN-2 | QA-3, QA-4 | CRN-1<br>CON-1 |
+| UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-1, QA-2, QA-3, QA-6, QA-7, QA-8, QA-9, QA-10, QA-11, QA-12<br>CON-2, CON-3<br>CRN-2 | QA-4, QA-5 | CRN-1<br>CON-1 |

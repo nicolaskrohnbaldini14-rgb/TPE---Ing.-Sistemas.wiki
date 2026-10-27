@@ -5,14 +5,14 @@ La estructura de la [Iteración 1](02-Iteracion-1).
 
 ## Paso 2 – Objetivo
 Diseñar cómo entran las reservas (por correo y por terceros) para que los cambios lleguen en ≤ 5 min y se puedan sumar proveedores y medios de transporte nuevos.
-**Drivers:** UC-2, UC-3, UC-4, UC-7, QA-1, QA-5, QA-7, CON-2.
+**Drivers:** UC-2, UC-3, UC-4, UC-7, QA-1, QA-6, QA-7, QA-10, CON-2.
 
 ## Paso 3 – Elementos a refinar
 Módulos de ingesta e Itinerary.
 
 ## Paso 4 – Conceptos de diseño
 
-**Decisión 1 – Cómo enterarse de los correos nuevos** (UC-2, QA-1)
+**Decisión 1 – Cómo enterarse de los correos nuevos** (UC-2, QA-1, QA-7)
 
 | Alternativa | Pros | Contras | Elegida |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Módulos de ingesta e Itinerary.
 | Leer cada correo entero y clasificarlo por su contenido | Detecta reservas de remitentes nuevos | Caro, y más invasivo con la privacidad: se lee todo el buzón | ✘ |
 | **Filtrar por remitente (whitelist) antes de leer el correo entero** | Se procesan solo los correos de viaje | Se puede escapar un remitente desconocido | ✔ |
 
-**Decisión 3 – Cómo hablar con proveedores de formatos distintos** (QA-5, QA-7)
+**Decisión 3 – Cómo hablar con proveedores de formatos distintos** (UC-4, UC-7, QA-6, QA-10, CON-2)
 
 | Alternativa | Pros | Contras | Elegida |
 |---|---|---|---|
@@ -42,9 +42,9 @@ Módulos de ingesta e Itinerary.
 
 | Elemento | Responsabilidad | QA | Tácticas |
 |---|---|---|---|
-| Mail Connector | Recibir avisos de correo nuevo, filtrar por whitelist y bajar solo los correos de viaje | UC-2, UC-3, QA-1 | *Limit Event Response* |
-| Email Parser | Extraer la reserva del correo y pasarla al modelo común | UC-2, QA-5 |
-| Partner Integration | Un adaptador por proveedor (aerolínea, hotel, rentadora, agencia): recibe webhooks o consulta, y traduce al modelo común | UC-4, UC-7, QA-5, QA-7 | *Use an Intermediary* + *Tailor Interface* |
+| Mail Connector | Recibir avisos de correo nuevo, filtrar por whitelist y bajar solo los correos de viaje | UC-2, UC-3, QA-1, QA-7 | *Limit Event Response* |
+| Email Parser | Extraer la reserva del correo y pasarla al modelo común | UC-2, QA-7 | *Tailor Interface* |
+| Partner Integration | Un adaptador por proveedor (aerolínea, hotel, rentadora, agencia): recibe webhooks o consulta, y traduce al modelo común | UC-4, UC-7, QA-6, QA-10 | *Use an Intermediary* + *Tailor Interface* |
 | Itinerary | Recibir la reserva, evitar duplicados (por código de confirmación), asignarla a un viaje y publicar el cambio | QA-1 | - |
 
 ## Paso 6 – Vistas y decisiones
@@ -89,7 +89,7 @@ sequenceDiagram
 | Driver | Estado |
 |---|---|
 | UC-2, UC-3, UC-4, UC-7 | Cubiertos |
-| QA-5, QA-7 | Cubiertos |
+| QA-6, QA-7, QA-10, CON-2 | Cubiertos |
 | QA-1 | Parcial (falta mostrar el cambio en el panel, en la iteración 3) |
 
 **Tradeoff:** los adaptadores mejoran la interoperabilidad y la evolucionabilidad, a cambio de una traducción más (milisegundos, nada frente a 5 min).
@@ -99,4 +99,4 @@ sequenceDiagram
 
 | No abordado | Parcialmente abordado | Abordado |
 |---|---|---|
-| UC-1, UC-5, UC-6, UC-8<br>QA-2, QA-6, QA-8<br>CON-3<br>CRN-2 | QA-1, QA-3, QA-4 | UC-2, UC-3, UC-4, UC-7<br>QA-5, QA-7<br>CON-1, CON-2<br>CRN-1 |
+| UC-1, UC-5, UC-6, UC-8<br>QA-2, QA-3, QA-8, QA-9, QA-11, QA-12<br>CON-3<br>CRN-2 | QA-1, QA-4, QA-5 | UC-2, UC-3, UC-4, UC-7<br>QA-6, QA-7, QA-10<br>CON-1, CON-2<br>CRN-1 |

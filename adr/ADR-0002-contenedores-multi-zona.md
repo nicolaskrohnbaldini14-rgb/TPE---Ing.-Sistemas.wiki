@@ -3,7 +3,7 @@
 **Estado:** Aceptada · **Fecha:** 2026-10-26 · **Iteración:** [1](02-Iteracion-1)
 
 ## Contexto y problema
-El monolito (ADR-0001) tiene que poder agregar réplicas solo ante picos (QA-4) y reemplazar las que se caen. ¿Dónde corre?
+El monolito (ADR-0001) tiene que poder agregar réplicas solo ante picos (QA-5) y reemplazar las que se caen. ¿Dónde corre?
 
 ## Opciones consideradas
 1. Máquinas virtuales con autoescalado
