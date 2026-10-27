@@ -57,11 +57,11 @@ Cada escenario tiene **un solo estímulo y una sola medida**, y se ataca como un
 | QA-4 | Disponibilidad | Falla interna | Se cae un servidor, una zona o una región | Sistema | Normal | Sigue atendiendo | ≤ 5 min/mes de inactividad del servicio | (A, A) |
 | QA-5 | Escalabilidad | Muchos viajeros | Pico de tráfico por una disrupción masiva | Sistema | Operando en pico | Agrega capacidad y sigue atendiendo | Tiempo de procesamiento sin aumentar más del 10% respecto a la operación normal; 0 eventos perdidos | (A, A) |
 | QA-6 | Interoperabilidad (proveedores de viaje) | Aerolínea, hotel o arrendadora | Envía una reserva o un cambio en su propio formato | Adaptador de integración | Normal | Se incorpora al viaje | 99% de información intercambiada correctamente | (A, M) |
-| QA-7 | Interoperabilidad (correo) | Proveedor de correo | Entrega un correo de viaje nuevo | Integración | Normal | La reserva se incorpora al viaje | 99% de información intercambiada correctamente | (A, M) |
-| QA-8 | Seguridad (correos) | Persona no autorizada | Intenta leer los correos de un usuario | Correos | Normal | Se niega el acceso | 100 % de los accesos ajenos bloqueados, 0 datos expuestos | (A, A) |
-| QA-9 | Seguridad (itinerarios compartidos) | Persona no designada | Abre el link de un itinerario compartido (por ejemplo, publicado en una red social) | Itinerarios | Normal | Se niega el acceso | 100 % de los accesos ajenos bloqueados, 0 datos expuestos | (A, M) |
+| QA-7 | Interoperabilidad (correo) | Proveedor de correo | Entrega un correo de viaje nuevo | Adapatador de integración | Normal | La reserva se incorpora al viaje | 99% de información intercambiada correctamente | (A, M) |
+| QA-8 | Seguridad (correos) | Persona no autorizada | Intenta leer los correos de un usuario | Base de Datos, web API| Normal | Se niega el acceso | 100 % de los accesos ajenos bloqueados, 0 datos expuestos | (A, A) |
+| QA-9 | Seguridad (itinerarios compartidos) | Persona no designada | Abre el link de un itinerario compartido (por ejemplo, publicado en una red social) | Módulo de itinerarios | Normal | Se niega el acceso | 100 % de los accesos ajenos bloqueados, 0 datos expuestos | (A, M) |
 | QA-10 | Evolucionabilidad | Desarrollador | Agrega un medio de transporte nuevo | Código | Desarrollo | Se agrega sin cambiar el núcleo | ≤ 30 días-persona para la modificación; 0 minutos sin servicio | (A, M) |
-| QA-11 | Usabilidad | Viajero en destino | Abre la app para ir a su próxima reserva | App móvil | Normal | Se muestra cómo llegar desde su ubicación (GPS) | Sin cargar la dirección a mano | (M, M) |
+| QA-11 | Usabilidad | Viajero en destino | Abre la app para ir a su próxima reserva | App móvil | Normal | Se muestra cómo llegar desde su ubicación (GPS) | ≤ 2 toques desde que abre la app hasta ver la ruta a su próxima reserva | (M, M) |
 | QA-12 | Internacionalización | Mercado | Se abre a un país nuevo | Sistema | Despliegue | Opera en ese mercado | 0% de líneas de código modificadas, 0 minutos sin servicio | (M, M) |
 
 ## 1.5 Restricciones
