@@ -46,7 +46,7 @@ flowchart LR
 
 **Leyenda:** rectángulo = componente; hexágono = bus de eventos; flecha llena = llamada sincrónica; flecha punteada = evento asincrónico.
 
-**Decisiones:** [ADR-0001](ADR-0001-microservicios-y-eventos), [ADR-0002](ADR-0002-contenedores-multi-zona).
+** Documentación de decisiones:** [ADR-0001](ADR-0001-microservicios-y-eventos), [ADR-0002](ADR-0002-contenedores-multi-zona).
 
 ## Paso 7 – Análisis
 
