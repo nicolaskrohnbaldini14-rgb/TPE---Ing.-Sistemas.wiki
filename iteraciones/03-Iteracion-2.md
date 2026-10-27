@@ -22,12 +22,12 @@ Servicios de ingesta e Itinerary Service.
 
 ## Paso 5 – Instanciación
 
-| Elemento | Responsabilidad | QA |
-|---|---|---|
-| Mail Connector | Recibir avisos de correo nuevo, filtrar por whitelist y bajar solo los correos de viaje | UC-2, UC-3, QA-1 |
+| Elemento | Responsabilidad | QA | Tácticas |
+|---|---|---|---|
+| Mail Connector | Recibir avisos de correo nuevo, filtrar por whitelist y bajar solo los correos de viaje | UC-2, UC-3, QA-1 | *Limit Event Response* |
 | Email Parser | Extraer la reserva del correo y pasarla al modelo común | UC-2, QA-5 |
-| Partner Integration | Un adaptador por proveedor (aerolínea, hotel, rentadora, agencia): recibe webhooks o consulta, y traduce al modelo común | UC-4, UC-7, QA-5, QA-7 |
-| Itinerary Service | Recibir la reserva, evitar duplicados (por código de confirmación), asignarla a un viaje y publicar el cambio | QA-1 |
+| Partner Integration | Un adaptador por proveedor (aerolínea, hotel, rentadora, agencia): recibe webhooks o consulta, y traduce al modelo común | UC-4, UC-7, QA-5, QA-7 | *Use an Intermediary* + *Tailor Interface* |
+| Itinerary Service | Recibir la reserva, evitar duplicados (por código de confirmación), asignarla a un viaje y publicar el cambio | QA-1 | - |
 
 ## Paso 6 – Vistas y decisiones
 
@@ -64,7 +64,7 @@ sequenceDiagram
     IT->>K: publica el cambio (lo toma el panel, iteración 3)
 ```
 
-**Decisiones:** [ADR-0003](ADR-0003-correo-push-y-whitelist), [ADR-0004](ADR-0004-adaptadores-y-modelo-comun).
+**Documentación de decisiones:** [ADR-0003](ADR-0003-correo-push-y-whitelist), [ADR-0004](ADR-0004-adaptadores-y-modelo-comun).
 
 ## Paso 7 – Análisis
 
