@@ -87,7 +87,7 @@ sequenceDiagram
     end
 ```
 
-**Decisiones:** [ADR-0007](ADR-0007-varias-regiones), [ADR-0008](ADR-0008-oauth-solo-lectura), [ADR-0009](ADR-0009-compartir-con-permisos).
+**Documentación de decisiones:** [ADR-0007](ADR-0007-varias-regiones), [ADR-0008](ADR-0008-oauth-solo-lectura), [ADR-0009](ADR-0009-compartir-con-permisos).
 
 ## Paso 7 – Análisis
 
