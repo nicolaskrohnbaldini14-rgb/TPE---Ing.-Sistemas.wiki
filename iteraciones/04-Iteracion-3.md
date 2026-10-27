@@ -90,7 +90,7 @@ sequenceDiagram
     DQ-->>U: panel (una sola lectura)
 ```
 
-**Decisiones:** [ADR-0005](ADR-0005-vista-precalculada-del-panel), [ADR-0006](ADR-0006-analitica-separada).
+**Documentación de decisiones:** [ADR-0005](ADR-0005-vista-precalculada-del-panel), [ADR-0006](ADR-0006-analitica-separada).
 
 ## Paso 7 – Análisis
 
