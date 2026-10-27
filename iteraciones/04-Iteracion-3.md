@@ -92,3 +92,9 @@ sequenceDiagram
 | QA-2, QA-4, CRN-2 | Cubiertos |
 
 **Tradeoff:** performance contra consistencia: el panel puede tardar unos segundos en mostrar un cambio. Es aceptable porque QA-1 da 5 minutos.
+
+**Kanban de drivers (al cierre de la iteración 3)**
+
+| No abordado | Parcialmente abordado | Abordado |
+|---|---|---|
+| QA-6, QA-8<br>CON-3 | QA-3 | UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-1, QA-2, QA-4, QA-5, QA-7<br>CON-1, CON-2<br>CRN-1, CRN-2 |

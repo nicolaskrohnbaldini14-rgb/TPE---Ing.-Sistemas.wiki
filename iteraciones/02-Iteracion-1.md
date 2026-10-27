@@ -72,5 +72,12 @@ flowchart LR
 | CRN-1 | Cubierto |
 | CON-1 | Cubierto |
 | QA-4 | Parcial (falta el panel, en la iteración 3) |
+| QA-3 | Parcial (réplicas en 3 zonas; faltan las regiones, en la iteración 4) |
 
 **Tradeoff:** ganamos simplicidad de desarrollo y operación, pero perdemos la posibilidad de escalar o aislar fallas por módulo: si un módulo consume muchos recursos, afecta a los demás en esa réplica.
+
+**Kanban de drivers (al cierre de la iteración 1)**
+
+| No abordado | Parcialmente abordado | Abordado |
+|---|---|---|
+| UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-1, QA-2, QA-5, QA-6, QA-7, QA-8<br>CON-2, CON-3<br>CRN-2 | QA-3, QA-4 | CRN-1<br>CON-1 |

@@ -90,4 +90,10 @@ sequenceDiagram
 - Disponibilidad contra consistencia: la copia entre regiones no es instantánea.
 - Seguridad contra usabilidad: el invitado tiene que iniciar sesión.
 
-**Kanban final:** todos los drivers quedan cubiertos. El módulo avanzado queda para la 2ª entrega.
+**Kanban de drivers (al cierre de la iteración 4)**
+
+| No abordado | Parcialmente abordado | Abordado |
+|---|---|---|
+| — | — | UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-1, QA-2, QA-3, QA-4, QA-5, QA-6, QA-7, QA-8<br>CON-1, CON-2, CON-3<br>CRN-1, CRN-2 |
+
+Todos los drivers quedan abordados. El módulo avanzado queda para la 2ª entrega.

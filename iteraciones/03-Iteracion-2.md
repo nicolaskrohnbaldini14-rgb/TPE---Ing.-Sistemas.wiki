@@ -94,3 +94,9 @@ sequenceDiagram
 
 **Tradeoff:** los adaptadores mejoran la interoperabilidad y la evolucionabilidad, a cambio de una traducción más (milisegundos, nada frente a 5 min).
 **Riesgo:** si un proveedor no tiene webhooks, cumplir los 5 min depende de consultarlo seguido, y eso tiene límites de pedidos.
+
+**Kanban de drivers (al cierre de la iteración 2)**
+
+| No abordado | Parcialmente abordado | Abordado |
+|---|---|---|
+| UC-1, UC-5, UC-6, UC-8<br>QA-2, QA-6, QA-8<br>CON-3<br>CRN-2 | QA-1, QA-3, QA-4 | UC-2, UC-3, UC-4, UC-7<br>QA-5, QA-7<br>CON-1, CON-2<br>CRN-1 |
