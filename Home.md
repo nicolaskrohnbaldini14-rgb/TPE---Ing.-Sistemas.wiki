@@ -1,8 +1,7 @@
 # Trotamundos – Wiki de Arquitectura (Entrega 1)
 
-Diseño de Sistemas de Software – FCE UNICEN · Método **ADD** · Decisiones en **ADRs (MADR)**
+Diseño de Sistemas de Software – FCEx UNICEN 
 
-> **Aclaración (alcance):** el enunciado deja el módulo avanzado (Recomendador/Chatbot) para la 2ª entrega. Por eso esta entrega incluye solo: análisis y drivers, las 4 iteraciones de ADD, los ADRs y las vistas.
 
 ## Índice
 
