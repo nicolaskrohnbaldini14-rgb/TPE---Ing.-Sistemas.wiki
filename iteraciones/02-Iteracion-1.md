@@ -5,7 +5,7 @@ Drivers de la [página 1](01-Analisis-y-drivers)
 Sistema greenfield: no hay arquitectura previa.
 
 ## Paso 2 – Objetivo
-Definir la estructura general del sistema. **Drivers:** CRN-1, QA-5 (Escalabilidad), CON-1 (Web + Móvil).
+Definir la estructura general del sistema. **Drivers:** CRN-1, QA-5 (Escalabilidad), CON-1 (Web + Móvil), QA-4 (Disponibilidad)
 
 ## Paso 3 – Elementos a refinar
 El sistema completo.
