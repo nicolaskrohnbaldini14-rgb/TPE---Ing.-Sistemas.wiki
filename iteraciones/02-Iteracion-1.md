@@ -1,10 +1,11 @@
 # Iteración 1 – Estructura general
 
 ## Paso 1 – Insumos
-Drivers de la [página 1](01-Analisis-y-drivers). Sistema greenfield: no hay arquitectura previa.
+Drivers de la [página 1](01-Analisis-y-drivers) 
+Sistema greenfield: no hay arquitectura previa.
 
 ## Paso 2 – Objetivo
-Definir la estructura general del sistema. **Drivers:** CRN-1, QA-4 (escalabilidad), CON-1 (web + móvil).
+Definir la estructura general del sistema. **Drivers:** CRN-1, QA-4 (Escalabilidad), CON-1 (Web + Móvil).
 
 ## Paso 3 – Elementos a refinar
 El sistema completo.
