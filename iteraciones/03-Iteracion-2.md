@@ -8,15 +8,33 @@ Diseñar cómo entran las reservas (por correo y por terceros) para que los camb
 **Drivers:** UC-2, UC-3, UC-4, UC-7, QA-1, QA-5, QA-7, CON-2.
 
 ## Paso 3 – Elementos a refinar
-Servicios de ingesta e Itinerary Service.
+Módulos de ingesta e Itinerary.
 
 ## Paso 4 – Conceptos de diseño
 
-| Driver | Alternativa | Pros | Contras |
+**Decisión 1 – Cómo enterarse de los correos nuevos** (UC-2, QA-1)
+
+| Alternativa | Pros | Contras | Elegida |
 |---|---|---|---|
-| UC-2, QA-1 | **Aviso del proveedor de correo (push), con revisión periódica solo si no hay aviso** | Se entera en segundos | Dos mecanismos para mantener |
-| UC-3, QA-1 | **Filtrar por remitente (whitelist) antes de leer el correo entero** | Se procesan solo los correos de viaje | Se puede escapar un remitente desconocido |
-| QA-5, QA-7 | **Un adaptador por proveedor + un modelo común de reserva** | El núcleo conoce un solo formato; un proveedor o un medio nuevo = un módulo nuevo | Una traducción más |
+| Revisar todos los buzones cada pocos minutos | Funciona con cualquier proveedor | Muchísimas consultas, y los proveedores las limitan | ✘ |
+| Que el usuario reenvíe sus correos a una casilla de Trotamundos | Muy simple; no hace falta acceder al buzón | No es automático: no cumple UC-2 | ✘ |
+| **Aviso del proveedor de correo (push), con revisión periódica solo si no hay aviso** | Se entera en segundos | Dos mecanismos para mantener | ✔ |
+
+**Decisión 2 – Qué correos procesar** (UC-3, QA-1)
+
+| Alternativa | Pros | Contras | Elegida |
+|---|---|---|---|
+| Procesar todos los correos | No se pierde ninguna reserva | Se procesan millones de correos que no son de viajes | ✘ |
+| Leer cada correo entero y clasificarlo por su contenido | Detecta reservas de remitentes nuevos | Caro, y más invasivo con la privacidad: se lee todo el buzón | ✘ |
+| **Filtrar por remitente (whitelist) antes de leer el correo entero** | Se procesan solo los correos de viaje | Se puede escapar un remitente desconocido | ✔ |
+
+**Decisión 3 – Cómo hablar con proveedores de formatos distintos** (QA-5, QA-7)
+
+| Alternativa | Pros | Contras | Elegida |
+|---|---|---|---|
+| Que cada módulo entienda el formato de cada proveedor | Nada intermedio | Un cambio externo rompe varios módulos | ✘ |
+| Usar un agregador comercial que ya unifica a los proveedores | Menos integraciones propias | Se paga por consulta y dependemos de un solo proveedor | ✘ |
+| **Un adaptador por proveedor + un modelo común de reserva** | El núcleo conoce un solo formato; un proveedor o un medio nuevo = un módulo nuevo | Una traducción más | ✔ |
 
 > **Aclaración (tácticas):** el filtro por whitelist es *Limit Event Response*: se descarta lo que no sirve antes de gastar en procesarlo. El adaptador es *Use an Intermediary* + *Tailor Interface*, y cada medio de transporte entra como un plugin (*Defer Binding*). Con los terceros pasa lo mismo que con el correo: si el proveedor avisa por webhook se usa eso, y si no, se le consulta seguido para los viajes próximos.
 
@@ -27,7 +45,7 @@ Servicios de ingesta e Itinerary Service.
 | Mail Connector | Recibir avisos de correo nuevo, filtrar por whitelist y bajar solo los correos de viaje | UC-2, UC-3, QA-1 | *Limit Event Response* |
 | Email Parser | Extraer la reserva del correo y pasarla al modelo común | UC-2, QA-5 |
 | Partner Integration | Un adaptador por proveedor (aerolínea, hotel, rentadora, agencia): recibe webhooks o consulta, y traduce al modelo común | UC-4, UC-7, QA-5, QA-7 | *Use an Intermediary* + *Tailor Interface* |
-| Itinerary Service | Recibir la reserva, evitar duplicados (por código de confirmación), asignarla a un viaje y publicar el cambio | QA-1 | - |
+| Itinerary | Recibir la reserva, evitar duplicados (por código de confirmación), asignarla a un viaje y publicar el cambio | QA-1 | - |
 
 ## Paso 6 – Vistas y decisiones
 
@@ -36,12 +54,12 @@ Servicios de ingesta e Itinerary Service.
 ```mermaid
 flowchart LR
     GM[["Correo"]] -. aviso .-> MC["Mail Connector<br/>(filtro whitelist)"]
-    MC -. correo de viaje .-> K{{"Kafka"}}
+    MC -. correo de viaje .-> K{{"Bus de eventos interno"}}
     K -.-> EP["Email Parser"]
     EP -. reserva .-> K
     PR[["Proveedores / agencia"]] <--> PI["Partner Integration<br/>(adaptadores)"]
     PI -. reserva .-> K
-    K -. reserva .-> IT["Itinerary Service"]
+    K -. reserva .-> IT["Itinerary"]
     IT --> DB[("Itinerary DB")]
     IT -. cambio .-> K
 ```
@@ -54,7 +72,7 @@ flowchart LR
 sequenceDiagram
     participant AL as Aerolínea
     participant PI as Partner Integration
-    participant K as Kafka
+    participant K as Bus de eventos
     participant IT as Itinerary
     AL->>PI: webhook: vuelo cancelado
     PI->>PI: traduce al modelo común

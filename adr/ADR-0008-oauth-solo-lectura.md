@@ -8,6 +8,7 @@ Hay que garantizar un acceso seguro y autorizado a los correos de los usuarios (
 ## Opciones consideradas
 1. Pedir el usuario y la contraseña del correo
 2. OAuth con permiso de solo lectura, guardando los tokens cifrados
+3. Una "contraseña de aplicación" que genera el usuario para Trotamundos
 
 ## Resultado
 **Elegida: opción 2**, porque nunca manejamos la contraseña, el permiso es el mínimo necesario y el usuario puede revocarlo cuando quiera (*Authenticate Actors*, *Encrypt Data*, *Revoke Access*).

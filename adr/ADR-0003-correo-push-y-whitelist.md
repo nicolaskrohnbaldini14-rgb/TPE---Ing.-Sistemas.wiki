@@ -8,6 +8,8 @@ Hay que escanear el correo de millones de usuarios y que las reservas aparezcan 
 ## Opciones consideradas
 1. Revisar todos los buzones periódicamente y procesar todos los correos
 2. Usar el aviso de correo nuevo del proveedor (revisando periódicamente solo cuando no hay aviso) y filtrar por remitente (whitelist) antes de leer el correo
+3. Que el usuario reenvíe sus correos a una casilla de Trotamundos
+4. Leer cada correo entero y clasificarlo por su contenido
 
 ## Resultado
 **Elegida: opción 2**, porque nos enteramos en segundos y solo procesamos los correos de viaje (*Limit Event Response*). Además, el filtro es justamente el requerimiento de whitelists.

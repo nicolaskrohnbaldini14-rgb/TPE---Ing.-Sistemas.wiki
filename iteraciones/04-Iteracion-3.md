@@ -8,17 +8,33 @@ Diseñar la lectura del panel para que responda rápido aun en picos, y resolver
 **Drivers:** UC-1, UC-5, UC-6, UC-8, QA-2, QA-4, CRN-2.
 
 ## Paso 3 – Elementos a refinar
-Servicios de lectura, Itinerary Service y API Gateway.
+Módulos de lectura, Itinerary y API Gateway.
 
 ## Paso 4 – Conceptos de diseño
 
-| Driver | Alternativa | Pros | Contras | Elegida |
-|---|---|---|---|---|
-| QA-2, QA-4 | Armar el panel consultando la base de Itinerary en cada pedido | No agrega nada nuevo | Consultas pesadas justo en los picos | ✘ |
-| QA-2, QA-4 | **Vista precalculada del panel por usuario (CQRS), actualizada por eventos** | Leer el panel es una sola lectura; escala fácil | Tarda unos segundos en reflejar un cambio | ✔ |
-| QA-2 (móvil) | **La app guarda el último panel y lo muestra al abrir; después lo actualiza** | El primer contenido aparece al instante | Puede mostrar datos de hace un rato | ✔ |
-| CRN-2, UC-8 | Que el equipo de datos consulte las bases del sistema | Datos al instante | Sus consultas pesadas frenan a los usuarios | ✘ |
-| CRN-2, UC-8 | **Copiar los eventos a una base analítica separada** | No afecta a los usuarios | Los datos llegan con unos minutos de atraso | ✔ |
+**Decisión 1 – Cómo leer el panel rápido** (QA-2, QA-4)
+
+| Alternativa | Pros | Contras | Elegida |
+|---|---|---|---|
+| Armar el panel consultando la base de Itinerary en cada pedido | No agrega nada nuevo | Consultas pesadas justo en los picos | ✘ |
+| Una caché (Redis) delante de la base que guarda las consultas recientes | Muy rápida cuando el dato está en la caché | En una disrupción cambian muchas reservas a la vez y la caché se vacía justo en el pico | ✘ |
+| **Vista precalculada del panel por usuario (CQRS), actualizada por eventos** | Leer el panel es una sola lectura; escala fácil | Tarda unos segundos en reflejar un cambio | ✔ |
+
+**Decisión 2 – Primer contenido rápido en el móvil** (QA-2)
+
+| Alternativa | Pros | Contras | Elegida |
+|---|---|---|---|
+| Pedir el panel completo al servidor cada vez que se abre la app | Siempre muestra el dato más nuevo | Con mala señal tarda en mostrar algo | ✘ |
+| Una API reducida para móvil que manda solo lo necesario | Viajan menos datos por la red | Hay que mantener otra API, y sigue dependiendo de la red | ✘ |
+| **La app guarda el último panel y lo muestra al abrir; después lo actualiza** | El primer contenido aparece al instante | Puede mostrar datos de hace un rato | ✔ |
+
+**Decisión 3 – Dónde corre la analítica** (CRN-2, UC-8)
+
+| Alternativa | Pros | Contras | Elegida |
+|---|---|---|---|
+| Que el equipo de datos consulte las bases del sistema | Datos al instante | Sus consultas pesadas frenan a los usuarios | ✘ |
+| Una réplica de la base solo para analítica | Aísla la carga | El formato no está pensado para análisis (tablas operativas) | ✘ |
+| **Copiar los eventos a una base analítica separada** | No afecta a los usuarios | Los datos llegan con unos minutos de atraso | ✔ |
 
 > **Aclaración (tácticas):** la vista precalculada y la base analítica aplican *Maintain Multiple Copies of Data*. Es "precalcular el panel una vez" en lugar de "armarlo cada vez que alguien lo pide". Para los picos (QA-4) se suma el autoescalado de la iteración 1 (*Increase Resources*).
 
@@ -30,8 +46,8 @@ Servicios de lectura, Itinerary Service y API Gateway.
 |---|---|---|
 | Dashboard Query | Mantener y servir un documento de panel por usuario | QA-2, QA-4 |
 | View Store | Base clave-valor con el panel de cada usuario | QA-2 |
-| Itinerary Service | Carga manual (UC-5) y archivado automático (UC-6) | — |
-| Notification Service | Avisar al usuario cuando cambia una reserva (cierra QA-1) | QA-1 |
+| Itinerary | Carga manual (UC-5) y archivado automático (UC-6) | — |
+| Notification | Avisar al usuario cuando cambia una reserva (cierra QA-1) | QA-1 |
 | Data Warehouse | Base separada para las consultas analíticas | CRN-2 |
 
 ## Paso 6 – Vistas y decisiones
@@ -44,7 +60,7 @@ flowchart LR
     GW -- "ver panel" --> DQ["Dashboard Query"]
     DQ --> VS[("View Store")]
     GW -- "carga manual" --> IT["Itinerary"]
-    IT -. cambio .-> K{{"Kafka"}}
+    IT -. cambio .-> K{{"Bus de eventos interno"}}
     K -.-> DQ
     K -.-> NO["Notification"] -. push .-> C
     K -.-> DW[("Data Warehouse")]

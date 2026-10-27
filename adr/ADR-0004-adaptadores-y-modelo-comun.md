@@ -6,8 +6,9 @@
 Cada aerolínea, hotel, rentadora y agencia tiene su propio formato (QA-5), y en el futuro se van a sumar medios de transporte nuevos (QA-7).
 
 ## Opciones consideradas
-1. Que cada servicio entienda el formato de cada proveedor
+1. Que cada módulo entienda el formato de cada proveedor
 2. Un adaptador por proveedor que traduce a un modelo común de reserva; cada medio de transporte entra como un plugin
+3. Usar un agregador comercial que ya unifica a los proveedores
 
 ## Resultado
 **Elegida: opción 2**, porque el núcleo conoce un solo formato, y un proveedor o un medio nuevo es un módulo nuevo (*Use an Intermediary*, *Tailor Interface*, *Defer Binding*).

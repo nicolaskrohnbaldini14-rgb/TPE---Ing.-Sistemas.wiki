@@ -8,6 +8,7 @@ El sistema es global y tolera como máximo 5 min/mes sin servicio (QA-3, QA-8, C
 ## Opciones consideradas
 1. Una región con backups en otra
 2. Varias regiones activas: cada usuario tiene su región, y los datos se copian a una región de respaldo que toma el control si la primera cae
+3. Una base de datos global sobre la que escriben todas las regiones
 
 ## Resultado
 **Elegida: opción 2**, porque una caída afecta solo a los usuarios de esa región y se conmuta en minutos (*Passive Redundancy*, *Heartbeat*). Además, deja al sistema preparado para operar en varios países.

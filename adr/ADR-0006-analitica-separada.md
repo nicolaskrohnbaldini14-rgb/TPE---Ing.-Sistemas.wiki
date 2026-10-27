@@ -8,6 +8,7 @@ El equipo de datos va a correr consultas analíticas pesadas (UC-8), y esas cons
 ## Opciones consideradas
 1. Consultar las bases del sistema
 2. Copiar los eventos a un data warehouse separado
+3. Una réplica de la base solo para analítica
 
 ## Resultado
 **Elegida: opción 2**, porque las consultas pesadas corren en otra infraestructura y no afectan al panel.

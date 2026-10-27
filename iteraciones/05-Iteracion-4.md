@@ -8,18 +8,33 @@ Llegar a ≤ 5 min/mes sin servicio a nivel global, proteger el acceso a los cor
 **Drivers:** QA-3, QA-6, QA-8, CON-3.
 
 ## Paso 3 – Elementos a refinar
-Despliegue, Mail Connector y un nuevo Sharing Service.
+Despliegue, Mail Connector y un nuevo módulo Sharing.
 
 ## Paso 4 – Conceptos de diseño
 
-| Driver | Alternativa | Pros | Contras | Elegida |
-|---|---|---|---|---|
-| QA-3, QA-8 | Una sola región con backups | Barato | Si se cae la región, se tarda horas en volver | ✘ |
-| QA-3, QA-8 | **Varias regiones: cada usuario en su región, con una copia en otra región que toma el control si la primera cae** | Una caída afecta a pocos usuarios y se recupera en minutos; sirve para operar en varios países | Más costo; al conmutar se pueden perder unos segundos de datos | ✔ |
-| QA-6 (correo) | Pedir la contraseña del correo | Funciona con todo | Guardamos contraseñas: inaceptable | ✘ |
-| QA-6 (correo) | **OAuth de solo lectura, con los tokens cifrados** | Nunca vemos la contraseña y el usuario puede revocar el acceso | Trámite de aprobación con Google/Microsoft | ✔ |
-| QA-6 (compartir) | Link público | Fácil | Si se reenvía, lo ve cualquiera | ✘ |
-| QA-6 (compartir) | **Lista de personas designadas + login obligatorio** | Solo ven los designados, aunque el link circule | El invitado necesita una cuenta | ✔ |
+**Decisión 1 – Cómo sobrevivir a la caída de una región** (QA-3, QA-8)
+
+| Alternativa | Pros | Contras | Elegida |
+|---|---|---|---|
+| Una sola región con backups | Barato | Si se cae la región, se tarda horas en volver | ✘ |
+| Una base de datos global sobre la que escriben todas las regiones | Los datos son siempre iguales en todo el mundo | Muy cara, y cada escritura tarda más por la distancia entre regiones | ✘ |
+| **Varias regiones: cada usuario en su región, con una copia en otra región que toma el control si la primera cae** | Una caída afecta a pocos usuarios y se recupera en minutos; sirve para operar en varios países | Más costo; al conmutar se pueden perder unos segundos de datos | ✔ |
+
+**Decisión 2 – Cómo acceder al correo** (QA-6)
+
+| Alternativa | Pros | Contras | Elegida |
+|---|---|---|---|
+| Pedir la contraseña del correo | Funciona con todo | Guardamos contraseñas: inaceptable | ✘ |
+| Que el usuario genere una "contraseña de aplicación" para Trotamundos | No guardamos su contraseña principal | La tiene que crear a mano, y da acceso completo al buzón, no solo de lectura | ✘ |
+| **OAuth de solo lectura, con los tokens cifrados** | Nunca vemos la contraseña y el usuario puede revocar el acceso | Trámite de aprobación con Google/Microsoft | ✔ |
+
+**Decisión 3 – Cómo compartir solo con personas designadas** (QA-6)
+
+| Alternativa | Pros | Contras | Elegida |
+|---|---|---|---|
+| Link público | Fácil | Si se reenvía, lo ve cualquiera | ✘ |
+| Link protegido con un código | No hace falta cuenta | Si se reenvía el link junto con el código, lo ve cualquiera | ✘ |
+| **Lista de personas designadas + login obligatorio** | Solo ven los designados, aunque el link circule | El invitado necesita una cuenta | ✔ |
 
 > **Aclaración (tácticas):** disponibilidad → *Active Redundancy* entre zonas, *Passive Redundancy* entre regiones y *Heartbeat* para detectar la caída. Seguridad → *Authenticate Actors*, *Authorize Actors*, *Encrypt Data* y *Revoke Access*. Para la internacionalización (QA-8), además de las regiones, los textos van en archivos de traducción y las horas se guardan en UTC.
 
@@ -30,7 +45,7 @@ Despliegue, Mail Connector y un nuevo Sharing Service.
 | Ruteo global (DNS con chequeo de salud) | Mandar a cada usuario a su región y desviarlo si esa región cae | QA-3, QA-8 |
 | Región de respaldo | Copia de los datos de otra región, lista para tomar el control | QA-3 |
 | Mail Connector | Conectar el correo por OAuth de solo lectura y guardar los tokens cifrados | QA-6 |
-| Sharing Service | Guardar quién puede ver cada viaje y verificarlo en cada acceso | QA-6 |
+| Sharing | Guardar quién puede ver cada viaje y verificarlo en cada acceso | QA-6 |
 
 ## Paso 6 – Vistas y decisiones
 
@@ -39,8 +54,8 @@ Despliegue, Mail Connector y un nuevo Sharing Service.
 ```mermaid
 flowchart TB
     U(["Viajeros"]) --> DNS["Ruteo global"]
-    DNS -- "usuarios de América" --> R1["Región América<br/>(todos los servicios, 3 zonas)"]
-    DNS -- "usuarios de Europa" --> R2["Región Europa<br/>(todos los servicios, 3 zonas)"]
+    DNS -- "usuarios de América" --> R1["Región América<br/>(réplicas del monolito, 3 zonas)"]
+    DNS -- "usuarios de Europa" --> R2["Región Europa<br/>(réplicas del monolito, 3 zonas)"]
     R1 -. "copia de datos" .-> R1b["Respaldo de América"]
     DNS -. "si cae América" .-> R1b
 ```
@@ -53,7 +68,7 @@ flowchart TB
 sequenceDiagram
     participant P as Persona con el link
     participant GW as Gateway
-    participant SH as Sharing Service
+    participant SH as Sharing
     P->>GW: abre el link (con login)
     GW->>SH: ¿está designada?
     alt designada
