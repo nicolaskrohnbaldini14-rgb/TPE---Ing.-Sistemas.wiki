@@ -24,9 +24,9 @@ Diseño de Sistemas de Software – FCEx UNICEN
 | [0007](ADR-0007-varias-regiones) | Despliegue en varias regiones | 4 |
 | [0008](ADR-0008-oauth-solo-lectura) | Acceso al correo con OAuth de solo lectura | 4 |
 | [0009](ADR-0009-compartir-con-permisos) | Compartir itinerarios con permisos explícitos | 4 |
+
+
 ## Integrantes
 
-| Integrante | Aporte |
-|---|---|
-| Trapani Martina | |
-| Nicolas Krohn| |
+Trapani Martina 
+Nicolas Krohn
