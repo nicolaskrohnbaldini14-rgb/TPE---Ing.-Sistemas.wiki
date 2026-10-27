@@ -36,8 +36,6 @@ Módulos de ingesta e Itinerary.
 | Usar un agregador comercial que ya unifica a los proveedores | *Use an Intermediary* (externo) | Menos integraciones propias | Se paga por consulta y dependemos de un solo proveedor | ✘ |
 | **Un adaptador por proveedor + un modelo común de reserva** | *Use an Intermediary* + *Tailor Interface* + *Defer Binding* (plugins por medio de transporte) | El núcleo conoce un solo formato; un proveedor o un medio nuevo = un módulo nuevo | Una traducción más | ✔ |
 
-> **Aclaración (tácticas):** el filtro por whitelist es *Limit Event Response*: se descarta lo que no sirve antes de gastar en procesarlo. El adaptador es *Use an Intermediary* + *Tailor Interface*, y cada medio de transporte entra como un plugin (*Defer Binding*). Con los terceros pasa lo mismo que con el correo: si el proveedor avisa por webhook se usa eso, y si no, se le consulta seguido para los viajes próximos.
-
 ## Paso 5 – Instanciación
 
 | Elemento | Responsabilidad | QA | Tácticas |
