@@ -31,4 +31,5 @@ Diseño de Sistemas de Software – FCE UNICEN · Método **ADD** · Decisiones 
 
 | Integrante | Aporte |
 |---|---|
-| _(completar)_ | |
+| Trapani Martina | |
+| Nicolas Krohn| |
