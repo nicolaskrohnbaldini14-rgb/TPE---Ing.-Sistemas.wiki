@@ -37,28 +37,28 @@ Son los requerimientos funcionales del enunciado, uno por uno.
 | ID | Caso de uso | Prioridad |
 |---|---|---|
 | UC-1 | Ver las reservas organizadas por viaje (web y móvil) | Alta |
-| UC-2 | Escanear el correo y agregar reservas solas | Alta |
-| UC-3 | Filtros y whitelists de remitentes | Media |
+| UC-2 | Escanear el correo y agregar reservas automáticamente | Alta |
+| UC-3 | Filtros y listas de remitentes | Media |
 | UC-4 | Integración con terceros (detalle, cambios y cancelaciones) | Alta |
-| UC-5 | Agregar, modificar y eliminar reservas a mano | Alta |
+| UC-5 | Agregar, actualizar y eliminar reservas manualmente | Alta |
 | UC-6 | Agrupar por viaje y archivar el viaje cuando termina | Media |
 | UC-7 | Resolver problemas con la agencia preferida | Media |
 | UC-8 | Analítica de viajes para el equipo de datos | Baja |
 
 ## 1.4 Escenarios de atributos de calidad
 
-Hay uno por cada atributo del enunciado, y las medidas son las del enunciado. Prioridad = (negocio, dificultad técnica).
+Hay uno por cada atributo del enunciado. Prioridad = (negocio, dificultad técnica).
 
 | ID | Atributo | Fuente | Estímulo | Artefacto | Ambiente | Respuesta | Medida | Prioridad |
 |---|---|---|---|---|---|---|---|---|
 | QA-1 | Performance (actualizaciones) | Proveedor externo | Genera un cambio en una reserva | Sistema | Normal | El cambio aparece en el panel | ≤ 5 min | (A, A) |
 | QA-2 | Performance (respuesta) | Viajero | Abre el panel | Web / app móvil | Normal | Se muestra el panel | Web ≤ 800 ms; móvil: primer contenido < 1,4 s | (A, M) |
-| QA-3 | Disponibilidad | Falla interna | Se cae un servidor, una zona o una región | Sistema | Normal | Sigue atendiendo | ≤ 5 min/mes sin servicio | (A, A) |
-| QA-4 | Escalabilidad | Muchos viajeros | Pico de tráfico por una disrupción masiva | Sistema | Pico | Agrega capacidad y sigue atendiendo | Se mantiene QA-2 | (A, A) |
-| QA-5 | Interoperabilidad | Proveedor de viaje o de correo | Envía datos en su propio formato | Integración | Normal | Se incorporan al viaje | Por APIs estándar | (A, M) |
-| QA-6 | Seguridad | Persona no autorizada | Intenta leer correos o un itinerario compartido | Correos e itinerarios | Normal | Se niega el acceso | Solo acceden el dueño y las personas designadas | (A, A) |
-| QA-7 | Evolucionabilidad | Desarrollador | Agrega un medio de transporte nuevo | Código | Desarrollo | Se agrega sin cambiar el núcleo | Solo se suman módulos nuevos | (A, M) |
-| QA-8 | Usabilidad / internacionalización | Negocio | Se abre un país nuevo | Sistema | Despliegue | Opera en ese mercado | Sin rediseñar la arquitectura | (M, M) |
+| QA-3 | Disponibilidad | Falla interna | Se cae un servidor, una zona o una región | Sistema | Normal | Sigue atendiendo | ≤ 5 min/mes de inactividad del servicio | (A, A) |
+| QA-4 | Escalabilidad | Muchos viajeros | Pico de tráfico por una disrupción masiva | Sistema | Operando en pico | Agrega capacidad y sigue atendiendo | Tiempo de procesamiento sin aumentar más del 10% respecto a la operación normal; 0 eventos perdidos| (A, A) |
+| QA-5 | Interoperabilidad | Proveedor de viaje o de correo | Envía datos en su propio formato | Integración | Normal | Se incorporan al viaje | 99% de información intercambiada correctamente | (A, M) |
+| QA-6 | Seguridad | Persona no autorizada | Intenta leer correos o un itinerario compartido | Correos e itinerarios | Normal | Se niega el acceso | 100 % de los accesos ajenos bloqueados, 0 datos expuestos | (A, A) |
+| QA-7 | Evolucionabilidad | Desarrollador | Agrega un medio de transporte nuevo | Código | Desarrollo | Se agrega sin cambiar el núcleo | ≤ 30 días-persona para la modificación; 0 minutos sin servicio | (A, M) |
+| QA-8 | Usabilidad / internacionalización | Mercado | Se abre a un país nuevo | Sistema | Despliegue | Opera en ese mercado | 0% de líneas de código modificadas, 0 minutos sin servicio | (M, M) |
 
 ## 1.5 Restricciones
 
@@ -78,7 +78,6 @@ Hay uno por cada atributo del enunciado, y las medidas son las del enunciado. Pr
 ## 1.7 Supuestos
 
 - "Archivar" el viaje = sacarlo de la vista principal sin borrarlo.
-- Las tecnologías que se nombran (Kafka, Kubernetes, etc.) son ejemplos para poder instanciar el diseño; el enunciado no las exige.
 
 ## 1.8 Plan de iteraciones
 
@@ -89,4 +88,3 @@ Hay uno por cada atributo del enunciado, y las medidas son las del enunciado. Pr
 | 3 | Panel de viajes | UC-1, UC-5, UC-6, UC-8, QA-2, QA-4, CRN-2 |
 | 4 | Disponibilidad y seguridad | QA-3, QA-6, QA-8, CON-3 |
 
-> **Aclaración (orden):** en greenfield la iteración 1 siempre es la estructura general. La ingesta va antes que el panel porque sin reservas no hay nada que mostrar.
