@@ -14,27 +14,27 @@ Módulos de ingesta e Itinerary.
 
 **Decisión 1 – Cómo enterarse de los correos nuevos** (UC-2, QA-1, QA-7)
 
-| Alternativa | Pros | Contras | Elegida |
-|---|---|---|---|
-| Revisar todos los buzones cada pocos minutos | Funciona con cualquier proveedor | Muchísimas consultas, y los proveedores las limitan | ✘ |
-| Que el usuario reenvíe sus correos a una casilla de Trotamundos | Muy simple; no hace falta acceder al buzón | No es automático: no cumple UC-2 | ✘ |
-| **Aviso del proveedor de correo (push), con revisión periódica solo si no hay aviso** | Se entera en segundos | Dos mecanismos para mantener | ✔ |
+| Alternativa | Táctica / patrón | Pros | Contras | Elegida |
+|---|---|---|---|---|
+| Revisar todos los buzones cada pocos minutos | *Schedule Resources* (consulta periódica) | Funciona con cualquier proveedor | Muchísimas consultas, y los proveedores las limitan | ✘ |
+| Que el usuario reenvíe sus correos a una casilla de Trotamundos | — (carga manual) | Muy simple; no hace falta acceder al buzón | No es automático: no cumple UC-2 | ✘ |
+| **Aviso del proveedor de correo (push), con revisión periódica solo si no hay aviso** | Patrón pub-sub + *Adhere to Standards* (APIs de Gmail y Outlook) | Se entera en segundos | Dos mecanismos para mantener | ✔ |
 
 **Decisión 2 – Qué correos procesar** (UC-3, QA-1)
 
-| Alternativa | Pros | Contras | Elegida |
-|---|---|---|---|
-| Procesar todos los correos | No se pierde ninguna reserva | Se procesan millones de correos que no son de viajes | ✘ |
-| Leer cada correo entero y clasificarlo por su contenido | Detecta reservas de remitentes nuevos | Caro, y más invasivo con la privacidad: se lee todo el buzón | ✘ |
-| **Filtrar por remitente (whitelist) antes de leer el correo entero** | Se procesan solo los correos de viaje | Se puede escapar un remitente desconocido | ✔ |
+| Alternativa | Táctica / patrón | Pros | Contras | Elegida |
+|---|---|---|---|---|
+| Procesar todos los correos | — | No se pierde ninguna reserva | Se procesan millones de correos que no son de viajes | ✘ |
+| Leer cada correo entero y clasificarlo por su contenido | *Introduce Concurrency* (procesar en paralelo) | Detecta reservas de remitentes nuevos | Caro, y más invasivo con la privacidad: se lee todo el buzón | ✘ |
+| **Filtrar por remitente (whitelist) antes de leer el correo entero** | *Limit Event Response* | Se procesan solo los correos de viaje | Se puede escapar un remitente desconocido | ✔ |
 
 **Decisión 3 – Cómo hablar con proveedores de formatos distintos** (UC-4, UC-7, QA-6, QA-10, CON-2)
 
-| Alternativa | Pros | Contras | Elegida |
-|---|---|---|---|
-| Que cada módulo entienda el formato de cada proveedor | Nada intermedio | Un cambio externo rompe varios módulos | ✘ |
-| Usar un agregador comercial que ya unifica a los proveedores | Menos integraciones propias | Se paga por consulta y dependemos de un solo proveedor | ✘ |
-| **Un adaptador por proveedor + un modelo común de reserva** | El núcleo conoce un solo formato; un proveedor o un medio nuevo = un módulo nuevo | Una traducción más | ✔ |
+| Alternativa | Táctica / patrón | Pros | Contras | Elegida |
+|---|---|---|---|---|
+| Que cada módulo entienda el formato de cada proveedor | — (acoplamiento directo) | Nada intermedio | Un cambio externo rompe varios módulos | ✘ |
+| Usar un agregador comercial que ya unifica a los proveedores | *Use an Intermediary* (externo) | Menos integraciones propias | Se paga por consulta y dependemos de un solo proveedor | ✘ |
+| **Un adaptador por proveedor + un modelo común de reserva** | *Use an Intermediary* + *Tailor Interface* + *Defer Binding* (plugins por medio de transporte) | El núcleo conoce un solo formato; un proveedor o un medio nuevo = un módulo nuevo | Una traducción más | ✔ |
 
 > **Aclaración (tácticas):** el filtro por whitelist es *Limit Event Response*: se descarta lo que no sirve antes de gastar en procesarlo. El adaptador es *Use an Intermediary* + *Tailor Interface*, y cada medio de transporte entra como un plugin (*Defer Binding*). Con los terceros pasa lo mismo que con el correo: si el proveedor avisa por webhook se usa eso, y si no, se le consulta seguido para los viajes próximos.
 
@@ -42,10 +42,10 @@ Módulos de ingesta e Itinerary.
 
 | Elemento | Responsabilidad | QA | Tácticas |
 |---|---|---|---|
-| Mail Connector | Recibir avisos de correo nuevo, filtrar por whitelist y bajar solo los correos de viaje | UC-2, UC-3, QA-1, QA-7 | *Limit Event Response* |
+| Mail Connector | Recibir avisos de correo nuevo, filtrar por whitelist y bajar solo los correos de viaje | UC-2, UC-3, QA-1, QA-7 | *Limit Event Response* + pub-sub |
 | Email Parser | Extraer la reserva del correo y pasarla al modelo común | UC-2, QA-7 | *Tailor Interface* |
-| Partner Integration | Un adaptador por proveedor (aerolínea, hotel, rentadora, agencia): recibe webhooks o consulta, y traduce al modelo común | UC-4, UC-7, QA-6, QA-10 | *Use an Intermediary* + *Tailor Interface* |
-| Itinerary | Recibir la reserva, evitar duplicados (por código de confirmación), asignarla a un viaje y publicar el cambio | QA-1 | - |
+| Partner Integration | Un adaptador por proveedor (aerolínea, hotel, rentadora, agencia): recibe webhooks o consulta, y traduce al modelo común | UC-4, UC-7, QA-6, QA-10 | *Use an Intermediary* + *Tailor Interface* + *Defer Binding* |
+| Itinerary | Recibir la reserva, evitar duplicados (por código de confirmación), asignarla a un viaje y publicar el cambio | QA-1 | Pub-sub (publica el cambio en el bus) |
 
 ## Paso 6 – Vistas y decisiones
 

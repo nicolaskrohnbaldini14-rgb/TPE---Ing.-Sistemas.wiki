@@ -14,19 +14,19 @@ El sistema completo.
 
 **Decisión 1 – Estilo general** (CRN-1, QA-5)
 
-| Alternativa | Pros | Contras | Elegida |
-|---|---|---|---|
-| Monolito en capas | Simple de construir y desplegar | Todo el código queda mezclado en tres capas: agregar un medio de transporte toca todo (QA-10) | ✘ |
-| **Monolito modular + bus de eventos interno** | Un solo programa: simple de desarrollar y operar; los módulos tienen fronteras claras; si hace falta, se puede partir después | Las réplicas escalan juntas: no se puede escalar la ingesta aparte del panel | ✔ |
-| Microservicios + bus de eventos | Cada parte escala y falla por separado | Muchas piezas para operar y monitorear; demasiado para una startup que arranca | ✘ |
+| Alternativa | Táctica / patrón | Pros | Contras | Elegida |
+|---|---|---|---|---|
+| Monolito en capas | Patrón *Layers* | Simple de construir y desplegar | Todo el código queda mezclado en tres capas: agregar un medio de transporte toca todo (QA-10) | ✘ |
+| **Monolito modular + bus de eventos interno** | *Encapsulate* + *Use an Intermediary* (pub-sub) | Un solo programa: simple de desarrollar y operar; los módulos tienen fronteras claras; si hace falta, se puede partir después | Las réplicas escalan juntas: no se puede escalar la ingesta aparte del panel | ✔ |
+| Microservicios + bus de eventos | Patrón *Microservices* + pub-sub | Cada parte escala y falla por separado | Muchas piezas para operar y monitorear; demasiado para una startup que arranca | ✘ |
 
 **Decisión 2 – Dónde corre el sistema** (QA-5)
 
-| Alternativa | Pros | Contras | Elegida |
-|---|---|---|---|
-| Un solo servidor grande | Lo más simple | Tiene un techo de capacidad, y si se cae, se cae todo | ✘ |
-| Máquinas virtuales con autoescalado | Simples de entender | Escalan lento (tardan minutos en arrancar) | ✘ |
-| **Contenedores con autoescalado en 3 zonas** | Agregan réplicas del monolito solos y reemplazan las caídas | Hay que aprender Kubernetes | ✔ |
+| Alternativa | Táctica / patrón | Pros | Contras | Elegida |
+|---|---|---|---|---|
+| Un solo servidor grande | *Increase Resources* (vertical) | Lo más simple | Tiene un techo de capacidad, y si se cae, se cae todo | ✘ |
+| Máquinas virtuales con autoescalado | *Increase Resources* + *Maintain Multiple Copies of Computations* | Simples de entender | Escalan lento (tardan minutos en arrancar) | ✘ |
+| **Contenedores con autoescalado en 3 zonas** | *Maintain Multiple Copies of Computations* + *Active Redundancy* | Agregan réplicas del monolito solos y reemplazan las caídas | Hay que aprender Kubernetes | ✔ |
 
 > **Aclaración:** elegimos el monolito modular porque es una startup: un solo programa es mucho más simple de construir y operar, y los módulos mantienen separadas las responsabilidades. Para soportar los picos (QA-5) se corren **varias réplicas iguales del monolito** y se agregan más cuando sube el tráfico (*Increase Resources*). El costo es que no se puede escalar solo la ingesta: se escala todo junto.
 
@@ -35,9 +35,9 @@ El sistema completo.
 | Elemento | Responsabilidad | Táctica |
 |---|---|---|
 | API Gateway | Entrada única para web y móvil (CON-1) | *Use an Intermediary* |
-| Módulos de ingesta | Traer reservas del correo y de terceros | — |
-| Módulo Itinerary | Guardar viajes y reservas (fuente de verdad) | — |
-| Módulos de lectura | Servir el panel | — |
+| Módulos de ingesta | Traer reservas del correo y de terceros | *Encapsulate* |
+| Módulo Itinerary | Guardar viajes y reservas (fuente de verdad) | *Encapsulate* |
+| Módulos de lectura | Servir el panel | *Encapsulate* |
 | Bus de eventos interno | Comunicar a los módulos sin que dependan entre sí | Pub-sub |
 | Kubernetes en 3 zonas | Ejecutar, replicar y escalar las réplicas del monolito | *Increase Resources*, *Active Redundancy* |
 
