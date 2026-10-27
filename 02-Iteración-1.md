@@ -11,16 +11,14 @@ El sistema completo.
 
 ## Paso 4 – Conceptos de diseño
 
-| Driver | Alternativa | Pros | Contras | Elegida |
-|---|---|---|---|---|
-| CRN-1, QA-4 | Monolito en capas | Simple | Escala todo junto; si falla una parte, se cae todo | ✘ |
-| CRN-1, QA-4 | **Microservicios + bus de eventos** | Cada parte escala y falla por separado | Más piezas para operar | ✔ |
-| QA-4 | Máquinas virtuales | Simples | Escalan lento | ✘ |
-| QA-4 | **Contenedores con autoescalado en 3 zonas** | Agregan réplicas solos y reemplazan las caídas | Hay que aprender Kubernetes | ✔ |
+| Driver | Alternativa | Pros | Contras |
+|---|---|---|---|
+| CRN-1, QA-4 | **Microservicios + bus de eventos** | Cada parte escala y falla por separado | Más piezas para operar |
+| QA-4 | **Contenedores con autoescalado en 3 zonas** | Agregan réplicas solos y reemplazan las caídas | Hay que aprender Kubernetes |
 
 > **Aclaración:** elegimos microservicios porque la **ingesta** (leer correos y APIs todo el tiempo) y la **lectura del panel** (picos de usuarios) tienen cargas muy distintas, y conviene escalarlas por separado (QA-4).
 
-## Paso 5 – Instanciación
+## Paso 5 – Instanciación y designación de responsabilidades
 
 | Elemento | Responsabilidad | Táctica |
 |---|---|---|
@@ -28,7 +26,7 @@ El sistema completo.
 | Servicios de ingesta | Traer reservas del correo y de terceros | — |
 | Itinerary Service | Guardar viajes y reservas (fuente de verdad) | — |
 | Servicios de lectura | Servir el panel | — |
-| Bus de eventos (Kafka) | Comunicar a los servicios sin que dependan entre sí | Pub-sub |
+| Bus de eventos | Comunicar a los servicios sin que dependan entre sí | Pub-sub |
 | Kubernetes en 3 zonas | Ejecutar, replicar y escalar los servicios | *Increase Resources*, *Active Redundancy* |
 
 ## Paso 6 – Vistas y decisiones
