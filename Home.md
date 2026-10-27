@@ -28,5 +28,5 @@ Diseño de Sistemas de Software – FCEx UNICEN
 
 ## Integrantes
 
-Trapani Martina 
-Nicolas Krohn
+#Trapani Martina 
+#Nicolas Krohn
