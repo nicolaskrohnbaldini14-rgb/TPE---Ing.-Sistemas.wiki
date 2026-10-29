@@ -79,7 +79,7 @@ Despliegue, base de datos, bus de eventos, Mail Connector y un nuevo módulo Sha
 | Mail Connector | Conectar el correo por OAuth de solo lectura y guardar los tokens cifrados | QA-8 | *Authenticate Actors* + *Limit Access* + *Encrypt Data* |
 | Sharing | Guardar quién puede ver cada viaje, verificarlo en cada acceso y generar el link para redes | QA-9 | *Authorize Actors* + *Revoke Access* |
 | Configuración por país | Archivos de traducción e idioma, moneda y zona horaria de cada país | QA-12 | *Defer Binding* |
-| Tabla outbox + publicador | Guardar cada evento junto con el cambio y publicarlo en el bus; reintentar si falla | QA-5, QA-4 | *Transactional Outbox* + *Retry* |
+| Tabla outbox + publicador | Guardar cada evento junto con el cambio y publicarlo en el bus; reintentar si falla y, después de 5 intentos, pasarlo a eventos fallidos sin trabar a los demás | QA-5, QA-4 | *Transactional Outbox* + *Retry* |
 | Base principal con réplica sincrónica | Guardar los datos en dos zonas y pasar a la réplica si se cae la principal | QA-4 | *Active Redundancy* + *Heartbeat* |
 | Pipeline de despliegue | Reemplazar las réplicas de a una y volver atrás si la nueva versión falla | QA-4 | *Scale Rollouts* + *Rollback* |
 
@@ -137,7 +137,7 @@ sequenceDiagram
     end
 ```
 
-**Documentación de decisiones:** [ADR-0007](ADR-0007-varias-regiones), [ADR-0008](ADR-0008-oauth-solo-lectura), [ADR-0009](ADR-0009-compartir-con-permisos), [ADR-0010](ADR-0010-outbox-de-eventos).
+**Documentación de decisiones:** [ADR-0007](ADR-0007-varias-regiones), [ADR-0008](ADR-0008-oauth-solo-lectura), [ADR-0009](ADR-0009-compartir-con-permisos), [ADR-0010](ADR-0010-outbox-de-eventos), [ADR-0014](ADR-0014-configuracion-por-pais), [ADR-0015](ADR-0015-base-con-replica-sincronica), [ADR-0016](ADR-0016-rolling-update).
 
 ## Paso 7 – Análisis
 

@@ -13,11 +13,15 @@ El bus de eventos del monolito es interno (ADR-0001). Si una réplica se cae jus
 ## Resultado
 **Elegida: opción 2**, porque el cambio y su evento se guardan juntos o no se guarda ninguno (*Transactions*): si la réplica se cae, el evento queda en la tabla outbox y otra réplica lo publica (*Retry*). No suma infraestructura nueva, a diferencia del broker externo.
 
+**Si un evento falla siempre:** se reintenta en las vueltas siguientes del publicador; después de 5 intentos pasa a una tabla de **eventos fallidos** para revisarlo a mano. Mientras tanto, los eventos que vienen atrás se siguen publicando, así un evento con problemas no traba a todo el sistema.
+
 ### Consecuencias
 - (+) No se pierde ningún evento aunque se caiga una réplica (QA-5).
 - (+) La base ya está replicada entre zonas, así que el outbox también.
 - (−) Un evento puede publicarse dos veces (si se cae la réplica después de publicarlo y antes de marcarlo como enviado): los módulos que lo consumen tienen que ignorar los repetidos.
 - (−) Los eventos tardan un poco más en publicarse (segundos, nada frente a los 5 min de QA-1).
+- (−) Un evento que se reintenta puede llegar después de otro más nuevo. Los módulos que lo consumen usan la versión de cada reserva para ignorar los cambios más viejos que lo que ya tienen.
+- (−) Los eventos fallidos hay que revisarlos y reenviarlos a mano.
 
 ## Alternativas descartadas
 

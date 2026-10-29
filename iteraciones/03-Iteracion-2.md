@@ -44,7 +44,7 @@ Módulos de ingesta e Itinerary.
 | Descartar el mensaje o la consulta si falla | — | No suma lógica | Se pierden reservas y cambios: rompe QA-1 y QA-6 | ✘ |
 | **Reintentos con espera creciente + circuit breaker por proveedor + respetar sus límites de pedidos + bandeja para revisar lo que no se entiende** | *Retry* + patrón *Circuit Breaker* + *Manage Work Requests* | No se pierden mensajes, no saturamos al proveedor, y un proveedor caído no frena a los demás | Más lógica para configurar; mientras un proveedor está caído, sus cambios se demoran | ✔ |
 
-> **Aclaración:** el *circuit breaker* funciona como una llave térmica. Si las llamadas a un proveedor fallan muchas veces seguidas, se deja de llamarlo por un rato (el circuito "se abre") y después se prueba de nuevo. Así no gastamos recursos ni pedidos en un proveedor caído. Esta decisión no tiene ADR propio: se aplica dentro de los módulos de ingesta.
+> **Aclaración:** el *circuit breaker* funciona como una llave térmica. Si las llamadas a un proveedor fallan muchas veces seguidas, se deja de llamarlo por un rato (el circuito "se abre") y después se prueba de nuevo. Así no gastamos recursos ni pedidos en un proveedor caído. Esta decisión está registrada en el ADR-0011.
 
 ## Paso 5 – Instanciación
 
@@ -101,7 +101,41 @@ sequenceDiagram
     IT->>K: publica el cambio (lo toma el panel, iteración 3)
 ```
 
-**Documentación de decisiones:** [ADR-0003](ADR-0003-correo-push-y-whitelist), [ADR-0004](ADR-0004-adaptadores-y-modelo-comun).
+**Secuencia – Llega un correo de viaje (UC-2, QA-1, QA-7)**
+
+```mermaid
+sequenceDiagram
+    participant G as Gmail / Outlook
+    participant MC as Mail Connector
+    participant K as Bus de eventos
+    participant EP as Email Parser
+    participant IT as Itinerary
+    alt el proveedor avisa (push)
+      G->>MC: aviso: hay un correo nuevo
+    else no llegó ningún aviso
+      MC->>G: revisión periódica del buzón
+    end
+    MC->>G: pide remitente y asunto
+    G-->>MC: remitente y asunto
+    MC->>MC: filtro por whitelist
+    alt el remitente no es de viajes
+      MC->>MC: se descarta sin bajar el correo
+    else el remitente es de viajes
+      MC->>G: pide el correo entero
+      G-->>MC: correo
+      MC->>K: CorreoDeViajeRecibido
+      K->>EP: consume
+      EP->>EP: extrae la reserva con la plantilla del remitente
+      EP->>K: ReservaDetectada
+      K->>IT: consume
+      IT->>IT: evita duplicados y agrupa en un viaje
+      IT->>K: ReservaActualizada (por outbox; la toma el panel)
+    end
+```
+
+Si alguna llamada a Gmail u Outlook falla, se reintenta con espera creciente (Decisión 4). Si el correo no coincide con ninguna plantilla, va a la bandeja de revisión.
+
+**Documentación de decisiones:** [ADR-0003](ADR-0003-correo-push-y-whitelist), [ADR-0004](ADR-0004-adaptadores-y-modelo-comun), [ADR-0011](ADR-0011-tolerancia-a-fallas-de-terceros).
 
 ## Paso 7 – Análisis
 

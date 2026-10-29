@@ -22,15 +22,15 @@ También incluye la carga manual, compartir un viaje con personas designadas y e
 | Partner Integration | Dos proveedores con formatos distintos, cada uno con su adaptador | ADR-0004 |
 | Itinerary | Evita duplicados, agrupa en viajes, archiva; publica por outbox | ADR-0001, ADR-0010 |
 | Dashboard Query | Panel precalculado por usuario | ADR-0005 |
-| Sharing | Compartir y revocar; sin permiso no se ve el viaje | ADR-0009 |
+| Sharing | Compartir y revocar; sin permiso no se ve el viaje; publica por outbox | ADR-0009, ADR-0010 |
 | Notification | Aviso de cada cambio | ADR-0005 |
 
-Una prueba de punta a punta recorre estos flujos y verifica 19 resultados.
+Una prueba de punta a punta recorre estos flujos y verifica 19 resultados. Otra prueba verifica que, si un evento falla, se reintenta y después de 5 intentos se aparta sin trabar a los demás.
 
 ## Pendientes para la 2ª entrega
 
 - **Infraestructura:** todo está en memoria, el login es simulado y corre una sola instancia. Faltan la base con un esquema por módulo, el login real, las réplicas y las regiones.
-- **Outbox:** en el prototipo solo lo usa Itinerary; los demás módulos publican directo en el bus.
+- **Outbox:** en el prototipo lo usan Itinerary y Sharing; los módulos de ingesta todavía publican directo en el bus.
 - **Funcionalidad que no está:** el correo real con OAuth, la consulta periódica a proveedores sin webhooks, la agencia, la analítica, la app móvil con GPS y la internacionalización.
 - **Validación:** pruebas de carga para medir QA-2, QA-4 y QA-5, que hoy figuran como parciales.
 - **Módulo avanzado:** Recomendador o Chatbot.

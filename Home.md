@@ -27,6 +27,12 @@ Diseño de Sistemas de Software – FCEx UNICEN
 | [0008](ADR-0008-oauth-solo-lectura) | Acceso al correo con OAuth de solo lectura | 4 |
 | [0009](ADR-0009-compartir-con-permisos) | Compartir itinerarios con permisos explícitos | 4 |
 | [0010](ADR-0010-outbox-de-eventos) | Outbox para no perder eventos | 4 |
+| [0011](ADR-0011-tolerancia-a-fallas-de-terceros) | Reintentos y circuit breaker con los sistemas externos | 2 |
+| [0012](ADR-0012-cache-del-panel-en-la-app) | La app guarda el último panel y lo muestra al abrir | 3 |
+| [0013](ADR-0013-app-multiplataforma) | App móvil multiplataforma | 3 |
+| [0014](ADR-0014-configuracion-por-pais) | Configuración por país y textos en archivos de traducción | 4 |
+| [0015](ADR-0015-base-con-replica-sincronica) | Base de datos con réplica sincrónica en otra zona | 4 |
+| [0016](ADR-0016-rolling-update) | Despliegues con rolling update | 4 |
 
 
 ## Integrantes
