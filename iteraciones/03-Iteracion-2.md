@@ -36,6 +36,16 @@ Módulos de ingesta e Itinerary.
 | Usar un agregador comercial que ya unifica a los proveedores | *Use an Intermediary* (externo) | Menos integraciones propias | Se paga por consulta y dependemos de un solo proveedor | ✘ |
 | **Un adaptador por proveedor + un modelo común de reserva** | *Use an Intermediary* + *Tailor Interface* + *Defer Binding* (plugins por medio de transporte) | El núcleo conoce un solo formato; un proveedor o un medio nuevo = un módulo nuevo | Una traducción más | ✔ |
 
+**Decisión 4 – Cómo tolerar fallas y límites de los sistemas externos** (QA-1, QA-6, CON-2)
+
+| Alternativa | Táctica / patrón | Pros | Contras | Elegida |
+|---|---|---|---|---|
+| Reintentar enseguida hasta que responda | *Retry* (sin espera) | Simple | Si el proveedor está caído o saturado, lo empeora, y nos puede bloquear por exceso de pedidos | ✘ |
+| Descartar el mensaje o la consulta si falla | — | No suma lógica | Se pierden reservas y cambios: rompe QA-1 y QA-6 | ✘ |
+| **Reintentos con espera creciente + circuit breaker por proveedor + respetar sus límites de pedidos + bandeja para revisar lo que no se entiende** | *Retry* + patrón *Circuit Breaker* + *Manage Work Requests* | No se pierden mensajes, no saturamos al proveedor, y un proveedor caído no frena a los demás | Más lógica para configurar; mientras un proveedor está caído, sus cambios se demoran | ✔ |
+
+> **Aclaración:** el *circuit breaker* funciona como una llave térmica. Si las llamadas a un proveedor fallan muchas veces seguidas, se deja de llamarlo por un rato (el circuito "se abre") y después se prueba de nuevo. Así no gastamos recursos ni pedidos en un proveedor caído. Esta decisión no tiene ADR propio: se aplica dentro de los módulos de ingesta.
+
 ## Paso 5 – Instanciación
 
 | Elemento | Responsabilidad | QA | Tácticas |
@@ -44,6 +54,17 @@ Módulos de ingesta e Itinerary.
 | Email Parser | Extraer la reserva del correo y pasarla al modelo común | UC-2, QA-7 | *Tailor Interface* |
 | Partner Integration | Un adaptador por proveedor (aerolínea, hotel, rentadora, agencia): recibe webhooks o consulta, y traduce al modelo común | UC-4, UC-7, QA-6, QA-10 | *Use an Intermediary* + *Tailor Interface* + *Defer Binding* |
 | Itinerary | Recibir la reserva, evitar duplicados (por código de confirmación), asignarla a un viaje y publicar el cambio | QA-1 | Pub-sub (publica el cambio en el bus) |
+| Cliente de sistemas externos (dentro de Mail Connector y Partner Integration) | Hacer las llamadas a los sistemas externos: reintentar con espera creciente, cortar por proveedor si falla seguido, respetar sus límites de pedidos y mandar a revisión lo que no se entiende | QA-1, QA-6, CON-2 | *Retry* + *Circuit Breaker* + *Manage Work Requests* |
+
+**Interfaces requeridas** (lo que necesitamos de los sistemas externos y qué hacemos si fallan)
+
+| Sistema externo | Qué nos da / qué le pedimos | Límites y condiciones | Si falla |
+|---|---|---|---|
+| Proveedores de correo (Gmail, Outlook) – usa Mail Connector | Nos avisa cuando llega un correo nuevo; le pedimos el remitente y, si pasa el filtro, el correo entero. Acceso por OAuth de solo lectura (ADR-0008) | Cantidad de pedidos limitada por usuario y por aplicación; las suscripciones de aviso vencen y hay que renovarlas | Error temporal o "demasiados pedidos": reintento con espera creciente. Permiso vencido o revocado: el buzón queda desconectado y se avisa al usuario. Si dejan de llegar avisos: revisión periódica del buzón |
+| Aerolíneas, hoteles y rentadoras – usa Partner Integration | Nos mandan webhooks firmados con reservas y cambios; a los que no tienen webhooks les consultamos la reserva por código | Cada proveedor fija cuántos pedidos por minuto acepta; cada uno tiene su formato | Sin respuesta, error del servidor o "demasiados pedidos": reintento con espera creciente; si falla muchas veces seguidas, se abre el circuit breaker de ese proveedor. Mensaje que no se entiende: va a la bandeja de revisión sin frenar el resto. Firma inválida: se rechaza |
+| Agencia de viajes – usa Partner Integration | Le abrimos un caso con el contexto del viaje (UC-7) | Depende de cada agencia | El caso queda pendiente y se reintenta; si no se puede abrir, se avisa al usuario |
+
+Las **interfaces provistas** por cada módulo (sus operaciones y los eventos que publica y consume) están en el catálogo de la [vista de módulos](06-Vista-final).
 
 ## Paso 6 – Vistas y decisiones
 
@@ -90,8 +111,11 @@ sequenceDiagram
 | QA-6, QA-7, QA-10, CON-2 | Cubiertos |
 | QA-1 | Parcial (falta mostrar el cambio en el panel, en la iteración 3) |
 
-**Tradeoff:** los adaptadores mejoran la interoperabilidad y la evolucionabilidad, a cambio de una traducción más (milisegundos, nada frente a 5 min).
-**Riesgo:** si un proveedor no tiene webhooks, cumplir los 5 min depende de consultarlo seguido, y eso tiene límites de pedidos.
+**Tradeoffs:**
+- Los adaptadores mejoran la interoperabilidad y la evolucionabilidad, a cambio de una traducción más (milisegundos, nada frente a 5 min).
+- Los reintentos y el circuit breaker hacen que una falla de un tercero no se convierta en una falla nuestra, a cambio de que, mientras el proveedor esté caído, sus cambios tarden más en llegar.
+
+**Riesgo:** si un proveedor no tiene webhooks, cumplir los 5 min depende de consultarlo seguido, y eso tiene límites de pedidos. La Decisión 4 evita saturarlo, pero no puede acelerar a un proveedor lento.
 
 **Kanban de drivers (al cierre de la iteración 2)**
 

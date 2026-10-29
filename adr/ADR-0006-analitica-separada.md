@@ -16,3 +16,15 @@ El equipo de datos va a correr consultas analíticas pesadas (UC-8), y esas cons
 ### Consecuencias
 - (+) No hay impacto en los usuarios.
 - (−) Los datos analíticos llegan con unos minutos de atraso.
+
+## Alternativas descartadas
+
+| Alternativa | Táctica / patrón | A favor | Por qué se descartó |
+|---|---|---|---|
+| Consultar las bases del sistema | — | Datos al instante | Las consultas pesadas frenan a los usuarios (CRN-2, QA-2) |
+| Una réplica de la base solo para analítica | *Maintain Multiple Copies of Data* (réplica de lectura) | Aísla la carga | Las tablas operativas no están pensadas para análisis: las consultas quedan lentas y complicadas |
+
+## Tradeoffs
+
+- **Aislamiento contra frescura:** las consultas pesadas no afectan a los usuarios, pero los datos llegan con minutos de atraso. Para tendencias y destinos, alcanza.
+- **Aislamiento contra costo:** hay una base más para pagar y mantener.

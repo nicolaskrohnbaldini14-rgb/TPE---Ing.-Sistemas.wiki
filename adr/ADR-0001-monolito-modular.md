@@ -25,3 +25,16 @@ Reglas de los módulos:
 - (−) Todas las réplicas escalan juntas: no se puede escalar solo la ingesta.
 - (−) Una falla grave del proceso afecta a todos los módulos de esa réplica (se mitiga con varias réplicas en 3 zonas, ADR-0002).
 - (−) Las fronteras entre módulos se respetan por disciplina, porque el compilador no las impone.
+
+## Alternativas descartadas
+
+| Alternativa | Táctica / patrón | A favor | Por qué se descartó |
+|---|---|---|---|
+| Monolito en capas | Patrón *Layers* | Simple de construir y desplegar | Todo el código queda mezclado en tres capas, sin fronteras por responsabilidad: agregar un medio de transporte toca todo (QA-10) |
+| Microservicios + bus de eventos | Patrón *Microservices* + pub-sub | Cada parte escala y falla por separado | Muchas piezas para desplegar, operar y monitorear, con llamadas por red entre todas; demasiado para una startup que arranca |
+
+## Tradeoffs
+
+- **Simplicidad contra escalabilidad fina:** un solo programa es fácil de operar, pero no se puede escalar la ingesta por separado. QA-5 se cumple escalando todo junto.
+- **Simplicidad contra aislamiento de fallas (QA-4):** una falla grave en un módulo afecta a toda su réplica. Se compensa con varias réplicas en 3 zonas (ADR-0002).
+- **Modificabilidad contra disciplina:** las fronteras entre módulos ayudan a QA-10, pero dependen de que el equipo las respete.

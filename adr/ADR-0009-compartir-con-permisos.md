@@ -16,3 +16,14 @@ Se tienen que poder compartir itinerarios (incluso en redes sociales) y que solo
 ### Consecuencias
 - (+) El dueño puede revocar el acceso cuando quiera.
 - (−) El invitado necesita una cuenta.
+
+## Alternativas descartadas
+
+| Alternativa | Táctica / patrón | A favor | Por qué se descartó |
+|---|---|---|---|
+| Link público | — | Lo más fácil de compartir | Si se reenvía, lo ve cualquiera: rompe QA-9 |
+| Link protegido con un código | *Authenticate Actors* (con un secreto compartido) | No hace falta cuenta | Si se reenvía el link junto con el código, lo ve cualquiera; y no se le puede quitar el acceso a una sola persona |
+
+## Tradeoffs
+
+- **Seguridad contra usabilidad:** solo ven el viaje las personas designadas, pero el invitado tiene que crear una cuenta e iniciar sesión.

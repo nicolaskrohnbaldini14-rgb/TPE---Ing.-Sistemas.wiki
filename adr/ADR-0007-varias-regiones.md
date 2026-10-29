@@ -18,3 +18,15 @@ El sistema es global y tolera como máximo 5 min/mes sin servicio (QA-4, CON-3).
 - (+) Cada usuario es atendido cerca de donde está.
 - (−) Cuesta más, porque hay regiones de respaldo.
 - (−) Al conmutar se pueden perder unos segundos de datos.
+
+## Alternativas descartadas
+
+| Alternativa | Táctica / patrón | A favor | Por qué se descartó |
+|---|---|---|---|
+| Una región con backups en otra | *Spare* (respaldo en frío) | Barato | Si se cae la región, se tarda horas en volver: rompe QA-4 |
+| Una base de datos global sobre la que escriben todas las regiones | *Active Redundancy* (entre regiones) | Los datos son siempre iguales en todo el mundo | Muy cara, y cada escritura tarda más por la distancia entre regiones (afecta QA-2) |
+
+## Tradeoffs
+
+- **Disponibilidad contra costo:** se pagan regiones de respaldo que casi nunca se usan.
+- **Disponibilidad contra consistencia:** la copia a la región de respaldo no es instantánea, así que al conmutar se pueden perder unos segundos de datos.

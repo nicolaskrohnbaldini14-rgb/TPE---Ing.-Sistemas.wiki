@@ -18,3 +18,15 @@ El bus de eventos del monolito es interno (ADR-0001). Si una réplica se cae jus
 - (+) La base ya está replicada entre zonas, así que el outbox también.
 - (−) Un evento puede publicarse dos veces (si se cae la réplica después de publicarlo y antes de marcarlo como enviado): los módulos que lo consumen tienen que ignorar los repetidos.
 - (−) Los eventos tardan un poco más en publicarse (segundos, nada frente a los 5 min de QA-1).
+
+## Alternativas descartadas
+
+| Alternativa | Táctica / patrón | A favor | Por qué se descartó |
+|---|---|---|---|
+| Bus de eventos solo en memoria | Pub-sub | Lo más simple y rápido | Si se cae la réplica, se pierden los eventos que estaban en camino: rompe "0 eventos perdidos" (QA-5) |
+| Un broker externo (por ej. Kafka gestionado) | Pub-sub + *Active Redundancy* (broker replicado) | Guarda los eventos y escala mucho | Otra pieza para operar, monitorear y pagar; más de lo que necesita una startup |
+
+## Tradeoffs
+
+- **Durabilidad contra latencia:** ningún evento se pierde, pero tardan un poco más en publicarse.
+- **Durabilidad contra simplicidad de los consumidores:** un evento puede llegar dos veces, así que cada módulo que lo consume tiene que ignorar los repetidos.
