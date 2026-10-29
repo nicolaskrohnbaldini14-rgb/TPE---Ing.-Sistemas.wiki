@@ -64,6 +64,75 @@ Cada escenario tiene **un solo estímulo y una sola medida**, y se ataca como un
 | QA-11 | Usabilidad | Viajero en destino | Abre la app para ir a su próxima reserva | App móvil | Normal | Se muestra cómo llegar desde su ubicación (GPS) | ≤ 2 toques desde que abre la app hasta ver la ruta a su próxima reserva | (M, M) |
 | QA-12 | Internacionalización | Mercado | Se abre a un país nuevo | Sistema | Despliegue | Opera en ese mercado | 0% de líneas de código modificadas, 0 minutos sin servicio | (M, M) |
 
+### Árbol de utilidad
+
+```mermaid
+flowchart LR
+    U(("Utilidad"))
+
+    U --> PF["Performance"]
+    PF --> PF1["Latencia de actualizaciones"]
+    PF1 --> QA1["QA-1: un cambio externo se ve en el panel en ≤ 5 min<br/><b>(A, A)</b>"]
+    PF --> PF2["Tiempo de respuesta"]
+    PF2 --> QA2["QA-2: el panel web responde en ≤ 800 ms<br/>(A, M)"]
+    PF2 --> QA3["QA-3: primer contenido móvil en < 1,4 s<br/>(A, M)"]
+
+    U --> DI["Disponibilidad"]
+    DI --> DI1["Fallas internas"]
+    DI1 --> QA4["QA-4: ≤ 5 min/mes sin servicio ante la caída de un servidor, zona o región<br/><b>(A, A)</b>"]
+
+    U --> ES["Escalabilidad"]
+    ES --> ES1["Picos de tráfico"]
+    ES1 --> QA5["QA-5: con el tráfico al doble (4 M de usuarios), el tiempo no sube más de 10 % y no se pierden eventos<br/><b>(A, A)</b>"]
+
+    U --> IN["Interoperabilidad"]
+    IN --> IN1["Proveedores de viaje"]
+    IN1 --> QA6["QA-6: 99 % de la información de aerolíneas, hoteles y arrendadoras se incorpora bien<br/>(A, M)"]
+    IN --> IN2["Proveedores de correo"]
+    IN2 --> QA7["QA-7: 99 % de los correos de viaje se incorporan bien<br/>(A, M)"]
+
+    U --> SE["Seguridad"]
+    SE --> SE1["Acceso a los correos"]
+    SE1 --> QA8["QA-8: 100 % de los accesos ajenos a los correos bloqueados<br/><b>(A, A)</b>"]
+    SE --> SE2["Itinerarios compartidos"]
+    SE2 --> QA9["QA-9: 100 % de las personas no designadas bloqueadas<br/>(A, M)"]
+
+    U --> EV["Evolucionabilidad"]
+    EV --> EV1["Nuevos medios de transporte"]
+    EV1 --> QA10["QA-10: agregar un medio en ≤ 30 días-persona sin tocar el núcleo<br/>(A, M)"]
+
+    U --> US["Usabilidad"]
+    US --> US1["Uso del GPS"]
+    US1 --> QA11["QA-11: ver la ruta a la próxima reserva en ≤ 2 toques<br/>(M, M)"]
+
+    U --> I18["Internacionalización"]
+    I18 --> I181["Mercados nuevos"]
+    I181 --> QA12["QA-12: abrir un país nuevo sin modificar código<br/>(M, M)"]
+```
+
+**Leyenda:** círculo = raíz (utilidad del sistema); primer nivel = atributo de calidad; segundo nivel = refinamiento; hojas = escenarios. Cada hoja lleva su prioridad (importancia para el negocio, dificultad técnica): A = alta, M = media, B = baja. En negrita, los escenarios (A, A).
+
+### Orden de prioridad
+
+Primero van los escenarios (A, A), después los (A, M) y al final los (M, M). Dentro de cada grupo, se ordenan por ID.
+
+| Orden | Escenario | Prioridad | Iteración que lo ataca |
+|---|---|---|---|
+| 1 | QA-1 Performance (actualizaciones ≤ 5 min) | (A, A) | 2 y 3 |
+| 2 | QA-4 Disponibilidad (≤ 5 min/mes) | (A, A) | 1 y 4 |
+| 3 | QA-5 Escalabilidad (tráfico al doble) | (A, A) | 1, 3 y 4 |
+| 4 | QA-8 Seguridad (correos) | (A, A) | 4 |
+| 5 | QA-2 Performance (web ≤ 800 ms) | (A, M) | 3 |
+| 6 | QA-3 Performance (móvil < 1,4 s) | (A, M) | 3 |
+| 7 | QA-6 Interoperabilidad (proveedores de viaje) | (A, M) | 2 |
+| 8 | QA-7 Interoperabilidad (correo) | (A, M) | 2 |
+| 9 | QA-9 Seguridad (itinerarios compartidos) | (A, M) | 4 |
+| 10 | QA-10 Evolucionabilidad | (A, M) | 2 |
+| 11 | QA-11 Usabilidad (GPS) | (M, M) | 3 |
+| 12 | QA-12 Internacionalización | (M, M) | 4 |
+
+> **Aclaración:** los cuatro escenarios (A, A) son los que más condicionan la arquitectura, y por eso se atacan desde las primeras iteraciones: la Iteración 1 ya empieza con QA-4 y QA-5, y la Iteración 2 con QA-1.
+
 ## 1.5 Restricciones
 
 | ID | Restricción |
