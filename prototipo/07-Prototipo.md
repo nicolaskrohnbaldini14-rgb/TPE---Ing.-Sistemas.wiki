@@ -1,6 +1,7 @@
 # 7. Prototipo
 
-El código está en la pestaña **Code** del repositorio: [TPE---Ing.-Sistemas](https://github.com/nicolaskrohnbaldini14-rgb/TPE---Ing.-Sistemas). Ahí, el README explica cómo correrlo y tiene una demo paso a paso.
+El código está en la pestaña **Code**: [TPE---Ing.-Sistemas](https://github.com/nicolaskrohnbaldini14-rgb/TPE---Ing.-Sistemas). 
+El README explica cómo correrlo y tiene una demo paso a paso.
 
 ## Qué muestra
 
