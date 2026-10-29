@@ -10,7 +10,7 @@ Diseño de Sistemas de Software – FCEx UNICEN
 3. [Iteración 2 – Ingesta de reservas](03-Iteracion-2)
 4. [Iteración 3 – Panel de viajes](04-Iteracion-3)
 5. [Iteración 4 – Disponibilidad y seguridad](05-Iteracion-4)
-6. [Vista final](06-Vista-final)
+6. [Vistas finales (módulos y C&C)](06-Vista-final)
 ## ADRs
 
 | ADR | Decisión | Iteración |
@@ -24,6 +24,7 @@ Diseño de Sistemas de Software – FCEx UNICEN
 | [0007](ADR-0007-varias-regiones) | Despliegue en varias regiones | 4 |
 | [0008](ADR-0008-oauth-solo-lectura) | Acceso al correo con OAuth de solo lectura | 4 |
 | [0009](ADR-0009-compartir-con-permisos) | Compartir itinerarios con permisos explícitos | 4 |
+| [0010](ADR-0010-outbox-de-eventos) | Outbox para no perder eventos | 4 |
 
 
 ## Integrantes

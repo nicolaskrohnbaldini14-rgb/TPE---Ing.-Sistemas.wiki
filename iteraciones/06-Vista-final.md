@@ -1,4 +1,69 @@
-# 6. Vista final (C&C, dentro de una región)
+# 6. Vistas finales
+
+## 6.1 Vista de módulos (descomposición y usos)
+
+```mermaid
+flowchart TB
+    subgraph MON["«monolito» Trotamundos"]
+      MC["«módulo»<br/>Mail Connector"]
+      EP["«módulo»<br/>Email Parser"]
+      PI["«módulo»<br/>Partner Integration"]
+      IT["«módulo»<br/>Itinerary"]
+      DQ["«módulo»<br/>Dashboard Query"]
+      NO["«módulo»<br/>Notification"]
+      SH["«módulo»<br/>Sharing"]
+      AE["«módulo»<br/>Analytics Export"]
+      subgraph COM["«módulo» Común"]
+        MOD["Modelo común de reserva"]
+        BUS["Bus de eventos + outbox"]
+      end
+    end
+    EP -- usa --> MOD
+    PI -- usa --> MOD
+    IT -- usa --> MOD
+    DQ -- "usa (puedeVer)" --> SH
+    MC -- usa --> BUS
+    EP -- usa --> BUS
+    PI -- usa --> BUS
+    IT -- usa --> BUS
+    SH -- usa --> BUS
+    DQ -- usa --> BUS
+    NO -- usa --> BUS
+    AE -- usa --> BUS
+```
+
+**Leyenda:** recuadro exterior = el desplegable; caja «módulo» = módulo de código; flecha "usa" = dependencia permitida, solo a través de la interfaz pública del otro módulo. No hay ciclos: ningún módulo depende de otro que dependa de él.
+
+**Catálogo de módulos**
+
+| Módulo | Interfaz pública | Publica | Consume | Tablas propias |
+|---|---|---|---|---|
+| Mail Connector | `conectarBuzon()`, `configurarWhitelist()` | `CorreoDeViajeRecibido` | — | buzones, tokens (cifrados), whitelist |
+| Email Parser | — (solo eventos) | `ReservaDetectada` | `CorreoDeViajeRecibido` | plantillas de remitentes |
+| Partner Integration | `recibirWebhook(proveedor)` | `ReservaDetectada` | — | proveedores, credenciales |
+| Itinerary | `crearReserva()`, `modificarReserva()`, `eliminarReserva()`, `obtenerViaje()` | `ReservaActualizada`, `ViajeArchivado` | `ReservaDetectada` | viajes, reservas, outbox |
+| Dashboard Query | `obtenerPanel(usuario)` | — | `ReservaActualizada`, `ViajeArchivado`, `PermisoCambiado` | vista del panel (View Store) |
+| Notification | — (solo eventos) | — | `ReservaActualizada` | dispositivos, preferencias |
+| Sharing | `compartir()`, `revocar()`, `puedeVer(usuario, viaje)` | `PermisoCambiado` | — | permisos |
+| Analytics Export | — (solo eventos) | — | `ReservaActualizada`, `ViajeArchivado` | — (escribe en el Data Warehouse) |
+| Común | Modelo común de reserva, `publicar(evento)`, `suscribir(evento)` | — | — | — |
+
+**Capas dentro de un módulo (ejemplo: Itinerary)**
+
+```mermaid
+flowchart TB
+    API["api<br/>(endpoints REST y suscripción a eventos)"]
+    NEG["negocio<br/>(reglas: agrupar por viaje, evitar duplicados, archivar)"]
+    DAT["datos<br/>(tablas viajes, reservas, outbox)"]
+    API -- usa --> NEG
+    NEG -- usa --> DAT
+```
+
+**Leyenda:** caja = capa; flecha "usa" = cada capa solo usa a la de abajo. Todos los módulos tienen la misma estructura.
+
+> **Aclaración:** esta vista muestra lo que distingue a un monolito **modular** de uno común: cada módulo tiene su interfaz, sus eventos y sus tablas, y solo depende de los otros por las flechas "usa" del diagrama (ADR-0001).
+
+## 6.2 Vista C&C (dentro de una región)
 
 ```mermaid
 flowchart LR
@@ -14,6 +79,7 @@ flowchart LR
       EP["Email Parser"]
       PI["Partner Integration"]
       NO["Notification"]
+      AE["Analytics Export"]
       K{{"Bus de eventos interno"}}
     end
 
@@ -22,7 +88,8 @@ flowchart LR
     GW --> SH
     GW --> MC
     DQ --> VS[("View Store")]
-    IT --> DB[("Itinerary DB")]
+    IT --> DB[("Base principal<br/>(con tabla outbox)")]
+    K -. "eventos pendientes" .- DB
 
     MAIL -. aviso .-> MC
     MC -.-> K
@@ -35,7 +102,8 @@ flowchart LR
     K -.-> DQ
     K -.-> NO
     NO -. push .-> C
-    K -.-> DW[("Data Warehouse")]
+    K -.-> AE
+    AE --> DW[("Data Warehouse")]
 ```
 
 **Leyenda:** recuadro exterior = el desplegable (un solo programa, replicado N veces); rectángulo = módulo; cilindro = base de datos; hexágono = bus de eventos interno; doble borde = sistema externo; flecha llena = llamada sincrónica; flecha punteada = evento asincrónico.
@@ -49,6 +117,7 @@ flowchart LR
 | Dashboard Query + View Store | Panel precalculado | 0005 |
 | Notification | Avisar los cambios | 0005 |
 | Sharing | Permisos para compartir | 0009 |
-| Data Warehouse | Analítica separada | 0006 |
+| Analytics Export + Data Warehouse | Analítica separada | 0006 |
+| Bus de eventos + outbox | Eventos que no se pierden si se cae una réplica | 0010 |
 
-> **Aclaración:** esta es la vista de **una** región. El [despliegue en varias regiones](05-Iteracion-4) repite este mismo esquema en cada una (ADR-0002, ADR-0007). El API Gateway y las bases de datos quedan **fuera** del monolito: el gateway reparte los pedidos entre las réplicas, y todas las réplicas usan las mismas bases.
+> **Aclaración:** esta es la vista de **una** región. El [despliegue en varias regiones](05-Iteracion-4) repite este mismo esquema en cada una (ADR-0002, ADR-0007). El API Gateway y las bases de datos quedan **fuera** del monolito: el gateway reparte los pedidos entre las réplicas, y todas las réplicas usan las mismas bases, que están replicadas entre zonas. El bus es interno, pero cada evento se guarda primero en la tabla outbox de la base, así que no se pierde si se cae la réplica que lo publicó (ADR-0010).

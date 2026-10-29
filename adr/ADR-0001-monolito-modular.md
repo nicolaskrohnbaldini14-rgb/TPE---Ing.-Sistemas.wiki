@@ -11,7 +11,7 @@ Trotamundos es una startup que arranca: necesita una estructura simple de constr
 3. Microservicios comunicados por un bus de eventos
 
 ## Resultado
-**Elegida: opción 2**, porque es un solo programa (simple de desarrollar, probar y desplegar) pero dividido en módulos con fronteras claras. Para los picos se corren varias réplicas iguales del monolito (*Increase Resources*).
+**Elegida: opción 2**, porque es un solo programa (simple de desarrollar, probar y desplegar) pero dividido en módulos con fronteras claras. Para los picos se corren varias réplicas iguales del monolito (*Maintain Multiple Copies of Computations*).
 
 Reglas de los módulos:
 - Un módulo solo usa a otro a través de su **interfaz pública** o de **eventos** del bus interno.

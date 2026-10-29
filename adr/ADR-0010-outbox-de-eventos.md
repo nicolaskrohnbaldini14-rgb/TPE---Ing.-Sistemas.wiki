@@ -1,0 +1,20 @@
+# ADR-0010: Outbox para no perder eventos
+
+**Estado:** Aceptada · **Fecha:** 2026-10-28 · **Iteración:** [4](05-Iteracion-4)
+
+## Contexto y problema
+El bus de eventos del monolito es interno (ADR-0001). Si una réplica se cae justo después de guardar un cambio, los eventos que todavía no se habían procesado se pierden. Eso rompe la medida "0 eventos perdidos" de QA-5 y pone en riesgo QA-1 (el cambio no llega al panel). ¿Cómo hacemos que los eventos sean durables?
+
+## Opciones consideradas
+1. Bus de eventos solo en memoria
+2. Outbox: el evento se guarda en la base en la misma transacción que el cambio, y un publicador lo envía al bus
+3. Un broker externo (por ej. Kafka gestionado)
+
+## Resultado
+**Elegida: opción 2**, porque el cambio y su evento se guardan juntos o no se guarda ninguno (*Transactions*): si la réplica se cae, el evento queda en la tabla outbox y otra réplica lo publica (*Retry*). No suma infraestructura nueva, a diferencia del broker externo.
+
+### Consecuencias
+- (+) No se pierde ningún evento aunque se caiga una réplica (QA-5).
+- (+) La base ya está replicada entre zonas, así que el outbox también.
+- (−) Un evento puede publicarse dos veces (si se cae la réplica después de publicarlo y antes de marcarlo como enviado): los módulos que lo consumen tienen que ignorar los repetidos.
+- (−) Los eventos tardan un poco más en publicarse (segundos, nada frente a los 5 min de QA-1).

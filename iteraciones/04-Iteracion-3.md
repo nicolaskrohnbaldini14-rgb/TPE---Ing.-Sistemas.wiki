@@ -44,7 +44,7 @@ Módulos de lectura, Itinerary y API Gateway.
 | Dos apps nativas (una para iOS y otra para Android) | — (un código por plataforma) | Acceso completo al GPS y a todo el celular | Dos códigos para mantener | ✘ |
 | **Una app multiplataforma (por ej. Flutter o React Native)** | *Abstract Common Services* (una capa común sobre iOS y Android) | Un solo código para iOS y Android, con acceso al GPS y a las notificaciones | Algo menos fluida que una app nativa | ✔ |
 
-> **Aclaración (tácticas):** la vista precalculada, la caché de la app y la base analítica aplican *Maintain Multiple Copies of Data*. Es "precalcular el panel una vez" en lugar de "armarlo cada vez que alguien lo pide". Para los picos (QA-5) se suma el autoescalado de la iteración 1 (*Increase Resources*).
+> **Aclaración (tácticas):** la vista precalculada, la caché de la app y la base analítica aplican *Maintain Multiple Copies of Data*. Es "precalcular el panel una vez" en lugar de "armarlo cada vez que alguien lo pide". Para los picos (QA-5) se suma el autoescalado de la iteración 1 (*Maintain Multiple Copies of Computations*).
 
 **UC-5 y UC-6:** la carga manual entra directo a Itinerary, que publica el cambio como cualquier otro. El archivado es una tarea programada dentro de Itinerary que archiva los viajes ya terminados.
 
@@ -97,8 +97,9 @@ sequenceDiagram
 | Driver | Estado |
 |---|---|
 | UC-1, UC-5, UC-6, UC-8 | Cubiertos |
-| QA-1 | Cubierto (el cambio llega al panel y se notifica) |
-| QA-2, QA-3, QA-5, QA-11, CRN-2 | Cubiertos |
+| QA-1 | Parcial: con aviso push el cambio llega en segundos (aviso → filtro → parser → Itinerary → panel), muy por debajo de 5 min. Pero con proveedores sin webhooks depende de cada cuánto se los consulta, y eso tiene límites de pedidos. |
+| QA-2, QA-3, QA-11, CRN-2 | Cubiertos |
+| QA-5 | Parcial: el panel es una sola lectura y las réplicas escalan, pero falta asegurar que no se pierdan eventos (iteración 4) y medirlo con una prueba de carga. |
 
 **Tradeoff:** performance contra consistencia: el panel puede tardar unos segundos en mostrar un cambio. Es aceptable porque QA-1 da 5 minutos.
 
@@ -106,4 +107,4 @@ sequenceDiagram
 
 | No abordado | Parcialmente abordado | Abordado |
 |---|---|---|
-| QA-8, QA-9, QA-12<br>CON-3 | QA-4 | UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-1, QA-2, QA-3, QA-5, QA-6, QA-7, QA-10, QA-11<br>CON-1, CON-2<br>CRN-1, CRN-2 |
+| QA-8, QA-9, QA-12<br>CON-3 | QA-1, QA-4, QA-5 | UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-2, QA-3, QA-6, QA-7, QA-10, QA-11<br>CON-1, CON-2<br>CRN-1, CRN-2 |
