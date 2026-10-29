@@ -27,7 +27,7 @@ También incluye la carga manual, compartir un viaje con personas designadas y e
 
 Una prueba de punta a punta recorre estos flujos y verifica 19 resultados.
 
-## Qué queda para la 2ª entrega
+## Pendientes para la 2ª entrega
 
 - **Infraestructura:** todo está en memoria, el login es simulado y corre una sola instancia. Faltan la base con un esquema por módulo, el login real, las réplicas y las regiones.
 - **Outbox:** en el prototipo solo lo usa Itinerary; los demás módulos publican directo en el bus.
