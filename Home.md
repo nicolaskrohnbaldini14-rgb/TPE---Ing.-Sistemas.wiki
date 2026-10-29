@@ -11,6 +11,8 @@ Diseño de Sistemas de Software – FCEx UNICEN
 4. [Iteración 3 – Panel de viajes](04-Iteracion-3)
 5. [Iteración 4 – Disponibilidad y seguridad](05-Iteracion-4)
 6. [Vistas finales (módulos y C&C)](06-Vista-final)
+7. [Prototipo](07-Prototipo)
+
 ## ADRs
 
 | ADR | Decisión | Iteración |

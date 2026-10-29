@@ -1,0 +1,37 @@
+# 7. Prototipo
+
+El código está en la pestaña **Code** del repositorio: [TPE---Ing.-Sistemas](https://github.com/nicolaskrohnbaldini14-rgb/TPE---Ing.-Sistemas). Ahí, el README explica cómo correrlo y tiene una demo paso a paso.
+
+## Qué muestra
+
+Es el **monolito modular** de la [vista de módulos](06-Vista-final) implementado en Java, con el flujo principal funcionando de punta a punta:
+
+1. Una reserva llega por **webhook de un proveedor** o por **correo**.
+2. Se traduce al **modelo común**.
+3. **Itinerary** la guarda, evita duplicados y la agrupa en un viaje.
+4. El evento sale por el **outbox**.
+5. El **panel** y los **avisos** se actualizan.
+
+También incluye la carga manual, compartir un viaje con personas designadas y el archivado de viajes terminados.
+
+| Módulo | Qué se ve funcionando | Decisión |
+|---|---|---|
+| Mail Connector | Filtro por whitelist: los correos que no son de viajes se descartan | ADR-0003 |
+| Email Parser | Extrae vuelos y hoteles de correos con plantilla | ADR-0003 |
+| Partner Integration | Dos proveedores con formatos distintos, cada uno con su adaptador | ADR-0004 |
+| Itinerary | Evita duplicados, agrupa en viajes, archiva; publica por outbox | ADR-0001, ADR-0010 |
+| Dashboard Query | Panel precalculado por usuario | ADR-0005 |
+| Sharing | Compartir y revocar; sin permiso no se ve el viaje | ADR-0009 |
+| Notification | Aviso de cada cambio | ADR-0005 |
+
+Una prueba de punta a punta recorre estos flujos y verifica 19 resultados.
+
+## Qué queda para la 2ª entrega
+
+- **Infraestructura:** todo está en memoria, el login es simulado y corre una sola instancia. Faltan la base con un esquema por módulo, el login real, las réplicas y las regiones.
+- **Outbox:** en el prototipo solo lo usa Itinerary; los demás módulos publican directo en el bus.
+- **Funcionalidad que no está:** el correo real con OAuth, la consulta periódica a proveedores sin webhooks, la agencia, la analítica, la app móvil con GPS y la internacionalización.
+- **Validación:** pruebas de carga para medir QA-2, QA-4 y QA-5, que hoy figuran como parciales.
+- **Módulo avanzado:** Recomendador o Chatbot.
+
+El detalle de cada punto, con el driver al que corresponde, está en el README del código.

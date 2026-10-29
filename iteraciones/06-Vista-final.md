@@ -44,7 +44,7 @@ flowchart TB
 | Itinerary | `crearReserva()`, `modificarReserva()`, `eliminarReserva()`, `obtenerViaje()` | `ReservaActualizada`, `ViajeArchivado` | `ReservaDetectada` | viajes, reservas, outbox |
 | Dashboard Query | `obtenerPanel(usuario)` | — | `ReservaActualizada`, `ViajeArchivado`, `PermisoCambiado` | vista del panel (View Store) |
 | Notification | — (solo eventos) | — | `ReservaActualizada` | dispositivos, preferencias |
-| Sharing | `compartir()`, `revocar()`, `puedeVer(usuario, viaje)` | `PermisoCambiado` | — | permisos |
+| Sharing | `compartir()`, `revocar()`, `puedeVer(usuario, viaje)` | `PermisoCambiado` | `ReservaActualizada` (para saber quién es el dueño de cada viaje) | dueños de viajes, permisos |
 | Analytics Export | — (solo eventos) | — | `ReservaActualizada`, `ViajeArchivado` | — (escribe en el Data Warehouse) |
 | Común | Modelo común de reserva, `publicar(evento)`, `suscribir(evento)` | — | — | — |
 
