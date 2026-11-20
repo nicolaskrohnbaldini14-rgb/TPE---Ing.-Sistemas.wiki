@@ -107,4 +107,4 @@ sequenceDiagram
 
 | No abordado | Parcialmente abordado | Abordado |
 |---|---|---|
-| QA-8, QA-9, QA-12<br>CON-3 | QA-1, QA-4, QA-5 | UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-2, QA-3, QA-6, QA-7, QA-10, QA-11<br>CON-1, CON-2<br>CRN-1, CRN-2 |
+| UC-9, UC-10<br>QA-8, QA-9, QA-12, QA-13, QA-14<br>CON-3<br>CRN-3 | QA-1, QA-4, QA-5 | UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-2, QA-3, QA-6, QA-7, QA-10, QA-11<br>CON-1, CON-2<br>CRN-1, CRN-2 |

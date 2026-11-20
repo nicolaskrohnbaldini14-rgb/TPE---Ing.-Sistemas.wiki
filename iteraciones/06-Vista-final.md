@@ -1,4 +1,4 @@
-# 6. Vistas finales
+# 7. Vistas finales
 
 ## 6.1 Vista de módulos (descomposición y usos)
 
@@ -13,6 +13,7 @@ flowchart TB
       NO["«módulo»<br/>Notification"]
       SH["«módulo»<br/>Sharing"]
       AE["«módulo»<br/>Analytics Export"]
+      RE["«módulo»<br/>Recommendation"]
       subgraph COM["«módulo» Común"]
         MOD["Modelo común de reserva"]
         BUS["Bus de eventos + outbox"]
@@ -30,6 +31,9 @@ flowchart TB
     DQ -- usa --> BUS
     NO -- usa --> BUS
     AE -- usa --> BUS
+    RE -- "usa (buscarAlternativas)" --> PI
+    RE -- usa --> MOD
+    RE -- usa --> BUS
 ```
 
 **Leyenda:** recuadro exterior = el desplegable; caja «módulo» = módulo de código; flecha "usa" = dependencia permitida, solo a través de la interfaz pública del otro módulo. No hay ciclos: ningún módulo depende de otro que dependa de él.
@@ -40,12 +44,13 @@ flowchart TB
 |---|---|---|---|---|
 | Mail Connector | `conectarBuzon()`, `configurarWhitelist()` | `CorreoDeViajeRecibido` | — | buzones, tokens (cifrados), whitelist |
 | Email Parser | — (solo eventos) | `ReservaDetectada` | `CorreoDeViajeRecibido` | plantillas de remitentes |
-| Partner Integration | `recibirWebhook(proveedor)` | `ReservaDetectada` | — | proveedores, credenciales |
+| Partner Integration | `recibirWebhook(proveedor)`, `buscarAlternativas()` | `ReservaDetectada` | — | proveedores, credenciales |
 | Itinerary | `crearReserva()`, `modificarReserva()`, `eliminarReserva()`, `obtenerViaje()` | `ReservaActualizada`, `ViajeArchivado` | `ReservaDetectada` | viajes, reservas, outbox |
-| Dashboard Query | `obtenerPanel(usuario)` | — | `ReservaActualizada`, `ViajeArchivado`, `PermisoCambiado` | vista del panel (View Store) |
+| Dashboard Query | `obtenerPanel(usuario)` | — | `ReservaActualizada`, `ViajeArchivado`, `PermisoCambiado`, `SugerenciaGenerada`, `SugerenciaRespondida` | vista del panel (View Store) |
 | Notification | — (solo eventos) | — | `ReservaActualizada` | dispositivos, preferencias |
 | Sharing | `compartir()`, `revocar()`, `puedeVer(usuario, viaje)` | `PermisoCambiado` | `ReservaActualizada` (para saber quién es el dueño de cada viaje) | dueños de viajes, permisos |
-| Analytics Export | — (solo eventos) | — | `ReservaActualizada`, `ViajeArchivado` | — (escribe en el Data Warehouse) |
+| Analytics Export | — (solo eventos) | — | `ReservaActualizada`, `ViajeArchivado`, `SugerenciaRespondida` | — (escribe en el Data Warehouse) |
+| Recommendation | `sugerenciasDe(usuario)`, `responder(sugerencia, acción, parámetros)`, `preferenciasDe(usuario)` | `SugerenciaGenerada`, `SugerenciaRespondida` | `ReservaActualizada`, `ViajeArchivado` | preferencias (pesos por usuario), sugerencias, respuestas |
 | Común | Modelo común de reserva, `publicar(evento)`, `suscribir(evento)` | — | — | — |
 
 **Capas dentro de un módulo (ejemplo: Itinerary)**
@@ -80,6 +85,7 @@ flowchart LR
       PI["Partner Integration"]
       NO["Notification"]
       AE["Analytics Export"]
+      RE["Recommendation"]
       K{{"Bus de eventos interno"}}
     end
 
@@ -87,6 +93,7 @@ flowchart LR
     GW --> IT
     GW --> SH
     GW --> MC
+    GW --> RE
     DQ --> VS[("View Store")]
     IT --> DB[("Base principal<br/>(con tabla outbox)")]
     K -. "eventos pendientes" .- DB
@@ -104,6 +111,11 @@ flowchart LR
     NO -. push .-> C
     K -.-> AE
     AE --> DW[("Data Warehouse")]
+    K -.-> RE
+    RE -.-> K
+    RE -- "buscarAlternativas()" --> PI
+    RE --> RDB[("Preferencias y sugerencias")]
+    DW -- "pesos generales (cada noche)" --> RE
 ```
 
 **Leyenda:** recuadro exterior = el desplegable (un solo programa, replicado N veces); rectángulo = módulo; cilindro = base de datos; hexágono = bus de eventos interno; doble borde = sistema externo; flecha llena = llamada sincrónica; flecha punteada = evento asincrónico.
@@ -119,5 +131,6 @@ flowchart LR
 | Sharing | Permisos para compartir | 0009 |
 | Analytics Export + Data Warehouse | Analítica separada | 0006 |
 | Bus de eventos + outbox | Eventos que no se pierden si se cae una réplica | 0010 |
+| Recommendation | Sugerencias proactivas que aprenden de las respuestas del usuario | 0017, 0018, 0019, 0020 |
 
 > **Aclaración:** esta es la vista de **una** región. El [despliegue en varias regiones](05-Iteracion-4) repite este mismo esquema en cada una (ADR-0002, ADR-0007). El API Gateway y las bases de datos quedan **fuera** del monolito: el gateway reparte los pedidos entre las réplicas, y todas las réplicas usan las mismas bases, que están replicadas entre zonas. El bus es interno, pero cada evento se guarda primero en la tabla outbox de la base, así que no se pierde si se cae la réplica que lo publicó (ADR-0010).

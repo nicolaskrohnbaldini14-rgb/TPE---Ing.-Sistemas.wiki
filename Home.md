@@ -1,4 +1,4 @@
-# Trotamundos – Wiki de Arquitectura (Entrega 1)
+# Trotamundos – Wiki de Arquitectura (Entrega final)
 
 Diseño de Sistemas de Software – FCEx UNICEN 
 
@@ -10,8 +10,9 @@ Diseño de Sistemas de Software – FCEx UNICEN
 3. [Iteración 2 – Ingesta de reservas](03-Iteracion-2)
 4. [Iteración 3 – Panel de viajes](04-Iteracion-3)
 5. [Iteración 4 – Disponibilidad y seguridad](05-Iteracion-4)
-6. [Vistas finales (módulos y C&C)](06-Vista-final)
-7. [Prototipo](07-Prototipo)
+6. [Iteración 5 – Sistema de recomendación](08-Iteracion-5)
+7. [Vistas finales (módulos y C&C)](06-Vista-final)
+8. [Prototipo](07-Prototipo)
 
 ## ADRs
 
@@ -33,6 +34,10 @@ Diseño de Sistemas de Software – FCEx UNICEN
 | [0014](ADR-0014-configuracion-por-pais) | Configuración por país y textos en archivos de traducción | 4 |
 | [0015](ADR-0015-base-con-replica-sincronica) | Base de datos con réplica sincrónica en otra zona | 4 |
 | [0016](ADR-0016-rolling-update) | Despliegues con rolling update | 4 |
+| [0017](ADR-0017-recomendador-dentro-del-monolito) | El recomendador es un módulo del monolito, con entrenamiento aparte | 5 |
+| [0018](ADR-0018-sugerencias-por-eventos) | Las sugerencias se calculan por eventos y se guardan en el panel | 5 |
+| [0019](ADR-0019-puntaje-por-preferencias) | Recomendación por puntaje de preferencias, detrás de una interfaz | 5 |
+| [0020](ADR-0020-feedback-human-in-the-loop) | Las respuestas del usuario ajustan sus pesos y entrenan el modelo general | 5 |
 
 
 ## Integrantes

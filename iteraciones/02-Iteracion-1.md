@@ -81,4 +81,4 @@ flowchart LR
 
 | No abordado | Parcialmente abordado | Abordado |
 |---|---|---|
-| UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-1, QA-2, QA-3, QA-6, QA-7, QA-8, QA-9, QA-10, QA-11, QA-12<br>CON-2, CON-3<br>CRN-2 | QA-4, QA-5 | CRN-1<br>CON-1 |
+| UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8, UC-9, UC-10<br>QA-1, QA-2, QA-3, QA-6, QA-7, QA-8, QA-9, QA-10, QA-11, QA-12, QA-13, QA-14<br>CON-2, CON-3<br>CRN-2, CRN-3 | QA-4, QA-5 | CRN-1<br>CON-1 |

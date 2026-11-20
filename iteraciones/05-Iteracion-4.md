@@ -171,6 +171,6 @@ sequenceDiagram
 
 | No abordado | Parcialmente abordado | Abordado |
 |---|---|---|
-| — | QA-1, QA-4, QA-5 | UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-2, QA-3, QA-6, QA-7, QA-8, QA-9, QA-10, QA-11, QA-12<br>CON-1, CON-2, CON-3<br>CRN-1, CRN-2 |
+| UC-9, UC-10<br>QA-13, QA-14<br>CRN-3 | QA-1, QA-4, QA-5 | UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-7, UC-8<br>QA-2, QA-3, QA-6, QA-7, QA-8, QA-9, QA-10, QA-11, QA-12<br>CON-1, CON-2, CON-3<br>CRN-1, CRN-2 |
 
-Todos los drivers tienen decisiones de diseño. QA-1, QA-4 y QA-5 quedan parciales hasta validarlos con el prototipo. El módulo avanzado queda para la 2ª entrega.
+Todos los drivers de la 1ª entrega tienen decisiones de diseño. QA-1, QA-4 y QA-5 quedan parciales hasta validarlos con el prototipo. Los drivers del recomendador (UC-9, UC-10, QA-13, QA-14 y CRN-3) se atacan en la [Iteración 5](08-Iteracion-5).

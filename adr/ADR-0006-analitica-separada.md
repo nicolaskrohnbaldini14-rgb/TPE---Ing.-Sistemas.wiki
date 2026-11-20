@@ -13,8 +13,11 @@ El equipo de datos va a correr consultas analíticas pesadas (UC-8), y esas cons
 ## Resultado
 **Elegida: opción 2**, porque las consultas pesadas corren en otra infraestructura y no afectan al panel.
 
+Los datos llegan **pseudonimizados**: se reemplaza el identificador del usuario por otro que no permite saber quién es. Desde la Iteración 5, el Data Warehouse también recibe las respuestas a las sugerencias y es donde se reentrena cada noche el modelo general del recomendador (ADR-0017, ADR-0020).
+
 ### Consecuencias
 - (+) No hay impacto en los usuarios.
+- (+) El entrenamiento del recomendador reusa la misma infraestructura, sin competir con el panel.
 - (−) Los datos analíticos llegan con unos minutos de atraso.
 
 ## Alternativas descartadas
