@@ -38,6 +38,7 @@ Diseño de Sistemas de Software – FCEx UNICEN
 | [0018](ADR-0018-sugerencias-por-eventos) | Las sugerencias se calculan por eventos y se guardan en el panel | 5 |
 | [0019](ADR-0019-puntaje-por-preferencias) | Recomendación por puntaje de preferencias, detrás de una interfaz | 5 |
 | [0020](ADR-0020-feedback-human-in-the-loop) | Las respuestas del usuario ajustan sus pesos y entrenan el modelo general | 5 |
+| [0021](ADR-0021-roles-de-despliegue) | El monolito se despliega en dos roles, web y procesamiento | 4 |
 
 
 ## Integrantes

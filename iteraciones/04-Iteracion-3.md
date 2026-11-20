@@ -98,7 +98,8 @@ sequenceDiagram
 |---|---|
 | UC-1, UC-5, UC-6, UC-8 | Cubiertos |
 | QA-1 | Parcial: con aviso push el cambio llega en segundos (aviso → filtro → parser → Itinerary → panel), muy por debajo de 5 min. Pero con proveedores sin webhooks depende de cada cuánto se los consulta, y eso tiene límites de pedidos. |
-| QA-2, QA-3, QA-11, CRN-2 | Cubiertos |
+| QA-2 | Cubierto: leer el panel es una sola consulta a la vista precalculada. En el prototipo, una prueba de carga local dio p95 de 35 ms con 50 pedidos en paralelo, muy por debajo de 800 ms ([detalle](07-Prototipo)) |
+| QA-3, QA-11, CRN-2 | Cubiertos |
 | QA-5 | Parcial: el panel es una sola lectura y las réplicas escalan, pero falta asegurar que no se pierdan eventos (iteración 4) y medirlo con una prueba de carga. |
 
 **Tradeoff:** performance contra consistencia: el panel puede tardar unos segundos en mostrar un cambio. Es aceptable porque QA-1 da 5 minutos.

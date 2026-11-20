@@ -68,7 +68,17 @@ Despliegue, base de datos, bus de eventos, Mail Connector y un nuevo módulo Sha
 | *Blue-green*: dos entornos completos, y se cambia todo el tráfico de golpe | *Rollback* | Volver atrás es inmediato | Hay que pagar dos entornos completos | ✘ |
 | **Rolling update: se reemplazan las réplicas de a una, y se vuelve atrás sola si la nueva falla** | *Scale Rollouts* + *Rollback* | Sin corte y sin duplicar el entorno | Durante unos minutos conviven las dos versiones | ✔ |
 
-> **Aclaración (tácticas):** disponibilidad → *Active Redundancy* entre zonas, *Passive Redundancy* entre regiones, *Heartbeat* para detectar la caída, *Transactions* para no perder eventos y *Rollback* para los despliegues. Internacionalización → *Defer Binding*: el idioma y el formato se eligen al ejecutar, según la configuración del país.
+**Decisión 8 – Cómo escalar la ingesta aparte del panel** (QA-5, QA-4)
+
+| Alternativa | Táctica / patrón | Pros | Contras | Elegida |
+|---|---|---|---|---|
+| Todas las réplicas iguales: se escala todo junto | *Maintain Multiple Copies of Computations* | Lo más simple | En una disrupción, para sumar capacidad de ingesta hay que duplicar también el panel, y un pico de ingesta le quita recursos a las lecturas de la misma réplica | ✘ |
+| Separar la ingesta como microservicio | Patrón *Microservices* | Escala y falla por separado | Otra pieza para desplegar y operar; el ADR-0001 dice separar un módulo solo ante un disparador | ✘ |
+| **El mismo monolito desplegado en dos roles: réplicas "web", que atienden los pedidos HTTP, y réplicas "procesamiento", que consumen los eventos (ingesta, itinerario, recomendador, avisos). Cada rol se escala por separado** | *Maintain Multiple Copies of Computations* (por rol) | Se escala solo lo que hace falta, un pico de ingesta no le quita recursos al panel, y es el mismo código | Dos tipos de réplica para configurar y monitorear | ✔ |
+
+> **Aclaración (cómo se comunican los roles):** las réplicas web guardan cada cambio junto con su evento en la tabla outbox de la base (ADR-0010). Las réplicas de procesamiento leen esa tabla y ejecutan los módulos que consumen eventos, y mantienen la vista del panel. Las réplicas web solo leen esa vista. Así, la tabla outbox hace de canal entre los dos roles y no hace falta un broker externo. En el prototipo todo corre en un solo programa, porque no hay una base compartida.
+
+> **Aclaración (tácticas):** disponibilidad → *Active Redundancy* entre zonas, *Passive Redundancy* entre regiones, *Heartbeat* para detectar la caída, *Transactions* para no perder eventos y *Rollback* para los despliegues. Escalabilidad → *Maintain Multiple Copies of Computations* por rol. Internacionalización → *Defer Binding*: el idioma y el formato se eligen al ejecutar, según la configuración del país.
 
 ## Paso 5 – Instanciación
 
@@ -82,6 +92,7 @@ Despliegue, base de datos, bus de eventos, Mail Connector y un nuevo módulo Sha
 | Tabla outbox + publicador | Guardar cada evento junto con el cambio y publicarlo en el bus; reintentar si falla y, después de 5 intentos, pasarlo a eventos fallidos sin trabar a los demás | QA-5, QA-4 | *Transactional Outbox* + *Retry* |
 | Base principal con réplica sincrónica | Guardar los datos en dos zonas y pasar a la réplica si se cae la principal | QA-4 | *Active Redundancy* + *Heartbeat* |
 | Pipeline de despliegue | Reemplazar las réplicas de a una y volver atrás si la nueva versión falla | QA-4 | *Scale Rollouts* + *Rollback* |
+| Roles de despliegue (web y procesamiento) | Arrancar el mismo programa con un rol: "web" atiende HTTP; "procesamiento" lee el outbox y ejecuta los consumidores de eventos. El autoescalado mira cada rol por separado: pedidos por segundo para web, eventos pendientes para procesamiento | QA-5, QA-4 | *Maintain Multiple Copies of Computations* |
 
 ## Paso 6 – Vistas y decisiones
 
@@ -104,22 +115,26 @@ flowchart TB
 flowchart TB
     GW["API Gateway / balanceador"]
     subgraph ZA["Zona A"]
-      M1["Réplica del monolito"]
+      W1["Réplicas rol web"]
+      P1["Réplicas rol procesamiento"]
       DBP[("Base principal<br/>(con outbox)")]
     end
     subgraph ZB["Zona B"]
-      M2["Réplica del monolito"]
+      W2["Réplicas rol web"]
+      P2["Réplicas rol procesamiento"]
       DBR[("Réplica sincrónica")]
     end
     subgraph ZC["Zona C"]
-      M3["Réplica del monolito"]
+      W3["Réplicas rol web"]
+      P3["Réplicas rol procesamiento"]
     end
-    GW --> M1 & M2 & M3
-    M1 & M2 & M3 --> DBP
+    GW --> W1 & W2 & W3
+    W1 & W2 & W3 -- "cambios + outbox" --> DBP
+    P1 & P2 & P3 -- "leen el outbox" --> DBP
     DBP -. "replicación sincrónica" .-> DBR
 ```
 
-**Leyenda:** recuadro = zona de disponibilidad (nodo de despliegue); cilindro = base de datos; flecha llena = pedidos; punteada = replicación. Si se cae la zona A, la réplica de la zona B pasa a ser la principal. El View Store está replicado de la misma forma (no dibujado para no recargar).
+**Leyenda:** recuadro = zona de disponibilidad (nodo de despliegue); caja = grupo de réplicas del mismo programa, con su rol; cilindro = base de datos; flecha llena = pedidos o acceso a la base; punteada = replicación. Las réplicas web y las de procesamiento se escalan por separado. Si se cae la zona A, la réplica de la zona B pasa a ser la principal. El View Store está replicado de la misma forma (no dibujado para no recargar).
 
 **Secuencia – Abrir un itinerario compartido**
 
@@ -137,7 +152,7 @@ sequenceDiagram
     end
 ```
 
-**Documentación de decisiones:** [ADR-0007](ADR-0007-varias-regiones), [ADR-0008](ADR-0008-oauth-solo-lectura), [ADR-0009](ADR-0009-compartir-con-permisos), [ADR-0010](ADR-0010-outbox-de-eventos), [ADR-0014](ADR-0014-configuracion-por-pais), [ADR-0015](ADR-0015-base-con-replica-sincronica), [ADR-0016](ADR-0016-rolling-update).
+**Documentación de decisiones:** [ADR-0007](ADR-0007-varias-regiones), [ADR-0008](ADR-0008-oauth-solo-lectura), [ADR-0009](ADR-0009-compartir-con-permisos), [ADR-0010](ADR-0010-outbox-de-eventos), [ADR-0014](ADR-0014-configuracion-por-pais), [ADR-0015](ADR-0015-base-con-replica-sincronica), [ADR-0016](ADR-0016-rolling-update), [ADR-0021](ADR-0021-roles-de-despliegue).
 
 ## Paso 7 – Análisis
 
@@ -145,7 +160,7 @@ sequenceDiagram
 |---|---|
 | QA-8, QA-9, QA-12, CON-3 | Cubiertos |
 | QA-4 | Parcial: se cubren las caídas de réplica, de zona y de región, y los despliegues. Pero una sola caída de región puede consumir casi todo el presupuesto del mes (ver la cuenta de abajo). Falta medirlo. |
-| QA-5 | Parcial: con el outbox ya no se pierden eventos. Falta la prueba de carga que muestre que el tiempo no sube más del 10 % con 4 M de usuarios. |
+| QA-5 | Parcial: con el outbox no se pierden eventos, y con los roles de despliegue la ingesta escala aparte del panel. En el prototipo, una prueba de carga local mostró que las lecturas del panel no empeoran mientras entran webhooks (ver la [página del prototipo](07-Prototipo)). Falta medirlo a escala real, con 4 M de usuarios. |
 | QA-1 | Parcial: sigue dependiendo de los proveedores sin webhooks (iteración 3). |
 
 **Presupuesto aproximado de los 5 min/mes**
@@ -161,11 +176,13 @@ sequenceDiagram
 - Disponibilidad contra consistencia: la copia entre regiones no es instantánea.
 - Disponibilidad contra costo: la base replicada y las regiones de respaldo duplican el gasto en infraestructura.
 - Seguridad contra usabilidad: el invitado tiene que iniciar sesión.
+- Escalabilidad contra simplicidad de operación: los roles permiten escalar la ingesta aparte, a cambio de configurar y monitorear dos tipos de réplica.
 
 **Riesgos abiertos:**
 - Dos caídas de región en el mismo mes superan los 5 min.
 - Proveedores sin webhooks pueden hacer que un cambio tarde más de 5 min (QA-1).
-- QA-4 y QA-5 se tienen que validar con pruebas en el prototipo.
+- **Todas las escrituras de una región van a la misma base.** Las lecturas del panel están resueltas con la vista precalculada, pero en un pico toda la ingesta escribe en la misma base. Si llega a ser un cuello de botella, la evolución es repartir los usuarios de cada región en varias bases, con la misma idea que las regiones (ADR-0007) pero más chica.
+- QA-4 y QA-5 se tienen que validar a escala real; el prototipo solo da una medición local.
 
 **Kanban de drivers (al cierre de la iteración 4)**
 

@@ -26,14 +26,30 @@ También incluye la carga manual, compartir un viaje con personas designadas, el
 | Notification | Aviso de cada cambio | ADR-0005 |
 | Recommendation | Sugiere una alternativa ante una cancelación; aceptar, rechazar o ajustar cambia los pesos del usuario y las sugerencias siguientes | ADR-0017 a ADR-0020 |
 
-Una prueba de punta a punta recorre estos flujos y verifica 19 resultados. Otra prueba verifica que, si un evento falla, se reintenta y después de 5 intentos se aparta sin trabar a los demás.
+## Pruebas
+
+| Prueba | Qué verifica | Driver / ADR |
+|---|---|---|
+| Fronteras | Ningún módulo usa algo de otro que no esté en la vista de módulos, y siempre a través de su fachada | ADR-0001 |
+| Outbox | Si un evento falla, se reintenta y después de 5 intentos se aparta sin trabar a los demás | ADR-0010 |
+| Punta a punta | 26 resultados: ingesta, panel, cancelación, recomendador, carga manual, compartir y archivado | UC-1 a UC-10 |
+| Carga del panel | Tiempo de respuesta del panel con muchos pedidos en paralelo | QA-2, QA-5 |
+
+**Resultado de la prueba de carga** (10.000 pedidos al panel, 50 en paralelo, en una notebook):
+
+| Escenario | p50 | p95 | p99 |
+|---|---|---|---|
+| Solo lecturas | 13 ms | 35 ms | 62 ms |
+| Lecturas mientras entran ~1.000 webhooks | 12 ms | 29 ms | 47 ms |
+
+> **Aclaración:** es una medición local, con los datos en memoria y un solo programa. Sirve como evidencia de orden de magnitud para QA-2 (muy por debajo de 800 ms) y muestra que la ingesta no frena al panel, que es lo que promete el CQRS (ADR-0005). No reemplaza una prueba en el entorno real con 4 M de usuarios, por eso QA-5 sigue como parcial.
 
 ## Pendientes
 
-- **Infraestructura:** todo está en memoria, el login es simulado y corre una sola instancia. Faltan la base con un esquema por módulo, el login real, las réplicas y las regiones.
-- **Outbox:** en el prototipo lo usan Itinerary y Sharing; los módulos de ingesta todavía publican directo en el bus.
+- **Infraestructura:** todo está en memoria, el login es simulado y corre una sola instancia, que cumple los dos roles (web y procesamiento) a la vez. Faltan la base con un esquema por módulo, el login real, las réplicas por rol (ADR-0021) y las regiones.
+- **Outbox:** en el prototipo lo usan Itinerary, Sharing y Recommendation; los módulos de ingesta todavía publican directo en el bus.
 - **Funcionalidad que no está:** el correo real con OAuth, la consulta periódica a proveedores sin webhooks, la agencia, la analítica, la app móvil con GPS y la internacionalización.
-- **Validación:** pruebas de carga para medir QA-2, QA-4 y QA-5, que hoy figuran como parciales.
+- **Validación:** pruebas de carga y de fallas en el entorno real para QA-1, QA-4 y QA-5, que siguen como parciales.
 - **Recomendador:** las alternativas salen de un catálogo de ejemplo en lugar de consultarse a los proveedores, y el reentrenamiento nocturno del modelo general no está implementado.
 
 El detalle de cada punto, con el driver al que corresponde, está en el README del código.

@@ -18,7 +18,7 @@ Reglas de los módulos:
 - Cada módulo tiene sus **propias tablas** y no lee las de otro módulo.
 - Dentro de cada módulo, el código se organiza en capas: `api` → `negocio` → `datos`.
 
-**Cómo se hacen cumplir los límites:** cada módulo expone solo su fachada pública; el resto de sus clases queda interno. Además, la compilación corre un chequeo automático de dependencias (por ejemplo, con ArchUnit) que falla si un módulo usa clases internas o tablas de otro. Así, saltear una frontera rompe la compilación en lugar de pasar desapercibido.
+**Cómo se hacen cumplir los límites:** cada módulo expone solo su fachada pública; el resto de sus clases queda interno. Además, la compilación corre un chequeo automático de dependencias (por ejemplo, con ArchUnit) que falla si un módulo usa clases internas o tablas de otro. En el prototipo, ese chequeo es `PruebaFronteras`. Así, saltear una frontera rompe la compilación en lugar de pasar desapercibido.
 
 **Cuándo se separa un módulo:** un módulo pasa a ser un microservicio cuando aparece alguno de estos disparadores:
 - necesita escalar mucho más que el resto, por ejemplo cuando en una disrupción la ingesta pide el doble de réplicas que el panel durante varias semanas;
@@ -31,7 +31,7 @@ En ese caso se usa el patrón *Strangler*: el servicio nuevo toma de a poco las 
 - (+) Mucho más simple de operar que los microservicios.
 - (+) Agregar un medio de transporte es agregar un módulo (QA-10).
 - (+) Si en el futuro hace falta, un módulo se puede separar como microservicio sin rediseñar.
-- (−) Todas las réplicas escalan juntas: no se puede escalar solo la ingesta.
+- (−) Todas las réplicas tienen el mismo código, así que no se puede escalar un módulo solo. Se mitiga desplegando el programa en dos roles, web y procesamiento, que sí escalan por separado (ADR-0021).
 - (−) Una falla grave del proceso afecta a todos los módulos de esa réplica (se mitiga con varias réplicas en 3 zonas, ADR-0002).
 - (−) Hay que mantener el chequeo automático de dependencias para que las fronteras no se rompan con el tiempo.
 
@@ -44,6 +44,6 @@ En ese caso se usa el patrón *Strangler*: el servicio nuevo toma de a poco las 
 
 ## Tradeoffs
 
-- **Simplicidad contra escalabilidad fina:** un solo programa es fácil de operar, pero no se puede escalar la ingesta por separado. QA-5 se cumple escalando todo junto.
+- **Simplicidad contra escalabilidad fina:** un solo programa es fácil de operar, pero no se puede escalar un módulo por separado. Para QA-5 alcanza con separar "atender" de "procesar" con los roles de despliegue (ADR-0021).
 - **Simplicidad contra aislamiento de fallas (QA-4):** una falla grave en un módulo afecta a toda su réplica. Se compensa con varias réplicas en 3 zonas (ADR-0002).
 - **Modificabilidad contra esfuerzo:** las fronteras entre módulos ayudan a QA-10 y permiten separar un módulo más adelante, pero hay que mantener el chequeo de dependencias.

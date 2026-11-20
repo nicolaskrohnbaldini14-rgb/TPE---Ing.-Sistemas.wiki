@@ -28,7 +28,7 @@ El sistema completo.
 | Máquinas virtuales con autoescalado | *Maintain Multiple Copies of Computations* | Simples de entender | Escalan lento (tardan minutos en arrancar) | ✘ |
 | **Contenedores con autoescalado en 3 zonas** | *Maintain Multiple Copies of Computations* + *Active Redundancy* | Agregan réplicas del monolito solos y reemplazan las caídas | Hay que aprender Kubernetes | ✔ |
 
-> **Aclaración:** elegimos el monolito modular porque es una startup: un solo programa es mucho más simple de construir y operar, y los módulos mantienen separadas las responsabilidades. Para soportar los picos (QA-5) se corren **varias réplicas iguales del monolito** y se agregan más cuando sube el tráfico (*Maintain Multiple Copies of Computations*). Al estar en 3 zonas, si se cae una, las otras siguen atendiendo (*Active Redundancy*, QA-4). El costo es que no se puede escalar solo la ingesta: se escala todo junto.
+> **Aclaración:** elegimos el monolito modular porque es una startup: un solo programa es mucho más simple de construir y operar, y los módulos mantienen separadas las responsabilidades. Para soportar los picos (QA-5) se corren **varias réplicas iguales del monolito** y se agregan más cuando sube el tráfico (*Maintain Multiple Copies of Computations*). Al estar en 3 zonas, si se cae una, las otras siguen atendiendo (*Active Redundancy*, QA-4). El costo es que no se puede escalar solo la ingesta: se escala todo junto. En la Iteración 4 esto se mitiga desplegando el mismo programa en dos roles, web y procesamiento (ADR-0021).
 
 ## Paso 5 – Instanciación y designación de responsabilidades
 
