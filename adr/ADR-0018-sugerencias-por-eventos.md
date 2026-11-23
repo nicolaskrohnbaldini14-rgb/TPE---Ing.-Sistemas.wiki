@@ -7,17 +7,26 @@ Las sugerencias tienen que ser proactivas: si se cancela un vuelo, la alternativ
 
 ## Opciones consideradas
 1. Al abrir el panel
-2. Por eventos: cuando llega `ReservaActualizada`, se calculan las sugerencias de ese viaje, se publican como `SugerenciaGenerada` y el panel las guarda en su vista
+2. Por eventos: cuando llega `ReservaActualizada` con una **cancelación**, se buscan alternativas para esa reserva, se publica la mejor como `SugerenciaGenerada` y el panel la guarda en su vistaen su vista
 3. Una vez por noche, para todos los usuarios
 
 ## Resultado
 **Elegida: opción 2**, porque reacciona en el momento en que cambia una reserva (pub-sub) y deja la sugerencia ya lista dentro de la vista del panel (*Maintain Multiple Copies of Data*). Leer el panel sigue siendo una sola consulta, igual que en el ADR-0005.
 
+**Cómo se hace la búsqueda de alternativas sin frenar al resto.** Buscar alternativas es una llamada a un sistema externo (`buscarAlternativas()` de Partner Integration) y puede tardar o fallar. Por eso el recomendador **no busca dentro del procesamiento del evento**:
+
+1. Al consumir `ReservaActualizada` con una cancelación, Recommendation solo anota un **pedido de alternativas** en su propia cola y termina enseguida. Así, el evento sigue su camino y el panel, los avisos y la analítica no esperan al proveedor.
+2. Un grupo de hilos propio del recomendador, dentro del rol procesamiento (ADR-0021), atiende esa cola en paralelo (*Introduce Concurrency*).
+3. Cada búsqueda tiene un tiempo máximo de 10 s (*Bound Execution Times*, *Timeout*) y pasa por el circuit breaker y los límites de pedidos de cada proveedor (ADR-0011). Si no responde a tiempo, esa cancelación queda sin sugerencia y el resto sigue normalmente.
+4. La cola tiene un tamaño máximo (*Bound Queue Sizes*) y atiende primero los viajes más próximos (*Prioritize Events*). En una disrupción masiva, si se llena, se descartan los pedidos de viajes lejanos: el viajero que sale mañana recibe su alternativa antes que el que sale en un mes.
+
 ### Consecuencias
 - (+) La alternativa a una cancelación llega en segundos, junto con el aviso.
 - (+) El panel no se vuelve más lento.
 - (−) Se calculan sugerencias que quizás nadie mire.
-- (−) En una disrupción masiva hay muchos cálculos y muchas búsquedas a los proveedores al mismo tiempo; se respetan sus límites (ADR-0011).
+- (+) Un proveedor lento o caído no demora la actualización del panel ni los avisos: QA-13 no arrastra a QA-1.
+- (−) En una disrupción masiva hay muchas búsquedas a los proveedores al mismo tiempo. Se acotan con la cola priorizada y los límites de cada proveedor (ADR-0011), así que algunas cancelaciones de viajes lejanos pueden quedarse sin sugerencia.
+- (−) Hay una cola y un grupo de hilos más para configurar y monitorear.
 
 ## Alternativas descartadas
 
@@ -30,3 +39,4 @@ Las sugerencias tienen que ser proactivas: si se cancela un vuelo, la alternativ
 
 - **Proactividad contra costo de cálculo:** se llega a tiempo, a cambio de calcular sugerencias que pueden no usarse.
 - **Performance contra almacenamiento:** las sugerencias se guardan también en la vista del panel.
+- **Aislamiento contra completitud:** la búsqueda aparte protege a QA-1 y QA-2, a cambio de que en un pico no todas las cancelaciones reciban sugerencia.
