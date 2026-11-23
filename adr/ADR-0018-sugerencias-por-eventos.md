@@ -7,7 +7,7 @@ Las sugerencias tienen que ser proactivas: si se cancela un vuelo, la alternativ
 
 ## Opciones consideradas
 1. Al abrir el panel
-2. Por eventos: cuando llega `ReservaActualizada` con una **cancelación**, se buscan alternativas para esa reserva, se publica la mejor como `SugerenciaGenerada` y el panel la guarda en su vistaen su vista
+2. Por eventos: cuando llega `ReservaActualizada` con una **cancelación**, se buscan alternativas para esa reserva, se publica la mejor como `SugerenciaGenerada` y el panel la guarda en su vista
 3. Una vez por noche, para todos los usuarios
 
 ## Resultado
