@@ -15,7 +15,7 @@ Con el monolito modular (ADR-0001), todas las réplicas son iguales y escalan ju
 
 Cómo funciona:
 - Las réplicas **web** atienden HTTP (panel, carga manual, compartir, webhooks, respuestas a sugerencias). Guardan cada cambio y su evento en la tabla outbox (ADR-0010) y leen el panel de su vista precalculada (ADR-0005).
-- Las réplicas **procesamiento** leen la tabla outbox y ejecutan los módulos que consumen eventos: ingesta, itinerario, recomendador, avisos, analítica. También mantienen la vista del panel.
+- Las réplicas **procesamiento** leen la tabla outbox y ejecutan los módulos que consumen eventos: ingesta, itinerario, recomendador, avisos, analítica. También mantienen la vista del panel. El recomendador hace sus búsquedas a los proveedores en un grupo de hilos propio, con tiempo máximo y cola priorizada (ADR-0018), para que una búsqueda lenta no demore a los demás consumidores.
 - El autoescalado mira cada rol con su propia métrica: pedidos por segundo para web, eventos pendientes en el outbox para procesamiento.
 
 ### Consecuencias
