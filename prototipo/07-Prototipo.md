@@ -50,6 +50,6 @@ También incluye la carga manual, compartir un viaje con personas designadas, el
 - **Outbox:** en el prototipo lo usan Itinerary, Sharing y Recommendation; los módulos de ingesta todavía publican directo en el bus.
 - **Funcionalidad que no está:** el correo real con OAuth, la consulta periódica a proveedores sin webhooks, la agencia, la analítica, la app móvil con GPS y la internacionalización.
 - **Validación:** pruebas de carga y de fallas en el entorno real para QA-1, QA-4 y QA-5, que siguen como parciales.
-- **Recomendador:** las alternativas salen de un catálogo de ejemplo en lugar de consultarse a los proveedores, y el reentrenamiento nocturno del modelo general no está implementado.
+- **Recomendador:** las alternativas salen de un catálogo de ejemplo en lugar de consultarse a los proveedores, así que la búsqueda se hace en el momento, sin la cola aparte del ADR-0018 (con un catálogo local no hay demora que aislar). Tampoco está implementado el reentrenamiento nocturno del modelo general.
 
 El detalle de cada punto, con el driver al que corresponde, está en el README del código.
