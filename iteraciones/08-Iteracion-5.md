@@ -26,7 +26,7 @@ Un módulo nuevo, Recommendation, y tres que se modifican: Dashboard Query (mues
 |---|---|---|---|---|
 | Al abrir el panel | — | Siempre frescas | Suman tiempo a cada lectura del panel: ponen en riesgo los 800 ms de QA-2 | ✘ |
 | Una vez por noche, para todos los usuarios | *Schedule Resources* | Barato y simple | No es proactivo: una cancelación de la mañana recibe su alternativa al día siguiente (rompe QA-13) | ✘ |
-| **Por eventos: cuando llega `ReservaActualizada` (una reserva nueva o una cancelación), se calculan las sugerencias de ese viaje y se publican; el panel las guarda en su vista** | Pub-sub + *Maintain Multiple Copies of Data* | Proactivo, y leer el panel sigue siendo una sola consulta | Se calculan sugerencias que quizás nadie mire | ✔ |
+| **Por eventos: cuando llega `ReservaActualizada` con una cancelación, se buscan alternativas en una cola aparte (con tiempo máximo y prioridad por cercanía del viaje) y se publica la mejor; el panel la guarda en su vista** | Pub-sub + *Maintain Multiple Copies of Data* + *Introduce Concurrency* + *Bound Execution Times* + *Prioritize Events* | Proactivo; leer el panel sigue siendo una sola consulta; un proveedor lento no frena al resto de los eventos | Se calculan sugerencias que quizás nadie mire; en un pico, algunas cancelaciones de viajes lejanos pueden quedar sin sugerencia | ✔ |
 
 **Decisión 3 – Qué técnica de recomendación se usa** (UC-9, QA-14)
 
@@ -51,6 +51,7 @@ Un módulo nuevo, Recommendation, y tres que se modifican: Dashboard Query (mues
 | Elemento | Responsabilidad | QA | Táctica |
 |---|---|---|---|
 | Recommendation (módulo nuevo) | Escuchar los cambios de reservas, pedir alternativas, calcular y publicar sugerencias, recibir las respuestas y ajustar los pesos del usuario | UC-9, UC-10, QA-13, CRN-3 | *Encapsulate* + pub-sub |
+| Cola de búsquedas del recomendador | Guardar los pedidos de alternativas y atenderlos en paralelo, con 10 s máximo por búsqueda, primero los viajes más próximos y con un tamaño máximo de cola | QA-13, QA-1, QA-5 | *Introduce Concurrency* + *Bound Execution Times* + *Bound Queue Sizes* + *Prioritize Events* |
 | Algoritmo de puntaje (detrás de la interfaz `Recomendador`) | Puntuar cada alternativa con los pesos del usuario; se puede reemplazar sin tocar el resto | QA-14 | *Defer Binding* |
 | Partner Integration (modificado) | Buscar alternativas disponibles en los proveedores (`buscarAlternativas()`), respetando sus límites (ADR-0011) | UC-9, CON-2 | *Use an Intermediary* + *Manage Work Requests* |
 | Dashboard Query (modificado) | Guardar las sugerencias en la vista del panel, así se leen junto con el viaje | QA-2, QA-13 | *Maintain Multiple Copies of Data* |
@@ -64,7 +65,7 @@ Un módulo nuevo, Recommendation, y tres que se modifican: Dashboard Query (mues
 | Provista (API) | `GET /v1/sugerencias` (sugerencias del usuario) · `POST /v1/sugerencias/{id}/respuesta` con `ACEPTAR`, `RECHAZAR` o `AJUSTAR` y los parámetros · `GET /v1/preferencias` |
 | Publica | `SugerenciaGenerada`, `SugerenciaRespondida` |
 | Consume | `ReservaActualizada`, `ViajeArchivado` (deja de sugerir para viajes terminados) |
-| Requerida | `buscarAlternativas()` de Partner Integration; si falla o el proveedor está caído, no se sugiere nada y se reintenta con el próximo cambio |
+| Requerida | `buscarAlternativas()` de Partner Integration, llamada desde la cola de búsquedas, nunca dentro del procesamiento del evento. Si tarda más de 10 s, falla o el circuit breaker del proveedor está abierto (ADR-0011), esa cancelación queda sin sugerencia y no se frena a los demás |
 
 ## Paso 6 – Vistas y decisiones
 
@@ -133,17 +134,18 @@ sequenceDiagram
 | UC-9, UC-10 | Cubiertos |
 | QA-14 | Cubierto: el algoritmo está detrás de una interfaz y los pesos generales se cargan al ejecutar |
 | CRN-3 | Cubierto: dos niveles de aprendizaje (pesos del usuario al instante, modelo general cada noche) |
-| QA-13 | Parcial: la sugerencia sale por eventos en segundos, pero depende de que la cancelación llegue a tiempo (QA-1) y de que el proveedor responda la búsqueda de alternativas |
+| QA-13 | Parcial: la sugerencia sale por eventos en segundos y la búsqueda corre aparte, así que no demora al panel ni a los avisos. Pero depende de que la cancelación llegue a tiempo (QA-1) y de que el proveedor responda en menos de 10 s. Falta medirlo con proveedores reales |
 | QA-2 | Se mantiene: las sugerencias se leen dentro de la misma vista del panel |
 
 **Tradeoffs:**
 - **Personalización contra privacidad:** el recomendador usa el historial de cada usuario. Se mitiga entrenando el modelo general con datos pseudonimizados (ADR-0006) y dejando que el usuario vea y borre sus preferencias (`GET /v1/preferencias`).
 - **Proactividad contra costo:** calcular por eventos llega a tiempo, pero se calculan sugerencias que quizás no se miren.
 - **Simplicidad y explicabilidad contra precisión:** el puntaje por preferencias se entiende y aprende, pero es menos preciso que un modelo complejo.
+- **Aislamiento contra completitud:** buscar las alternativas en una cola aparte protege los tiempos del panel y de los avisos (QA-1, QA-2), a cambio de que en un pico no todas las cancelaciones reciban sugerencia.
 
 **Riesgos:**
 - **Usuarios nuevos sin historial** (arranque en frío): se usan los pesos del modelo general hasta que el usuario responda algunas sugerencias.
-- **Disrupción masiva:** muchas cancelaciones juntas disparan muchas búsquedas de alternativas a los proveedores. Se respetan sus límites (ADR-0011) y se priorizan los viajes más próximos.
+- **Disrupción masiva:** muchas cancelaciones juntas disparan muchas búsquedas de alternativas a los proveedores. **Mitigado:** las búsquedas no corren dentro del procesamiento de eventos sino en una cola aparte, con tiempo máximo, tamaño máximo y prioridad por cercanía del viaje, y respetando los límites de cada proveedor (ADR-0011). Así, una búsqueda lenta nunca demora la llegada de una cancelación al panel (QA-1).
 - **El modelo solo aprende de lo que se mostró:** las alternativas que nunca se sugieren nunca reciben respuesta. En la evolución, conviene mostrar de vez en cuando opciones distintas.
 
 **Kanban de drivers (al cierre de la iteración 5)**
