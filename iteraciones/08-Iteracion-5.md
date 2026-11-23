@@ -64,7 +64,7 @@ Un módulo nuevo, Recommendation, y tres que se modifican: Dashboard Query (mues
 |---|---|
 | Provista (API) | `GET /v1/sugerencias` (sugerencias del usuario) · `POST /v1/sugerencias/{id}/respuesta` con `ACEPTAR`, `RECHAZAR` o `AJUSTAR` y los parámetros · `GET /v1/preferencias` |
 | Publica | `SugerenciaGenerada`, `SugerenciaRespondida` |
-| Consume | `ReservaActualizada`, `ViajeArchivado` (deja de sugerir para viajes terminados) |
+| Consume | `ReservaActualizada` (solo cancelaciones), `ViajeArchivado` (descarta las sugerencias pendientes de ese viaje, sin tocar los pesos del usuario) |
 | Requerida | `buscarAlternativas()` de Partner Integration, llamada desde la cola de búsquedas, nunca dentro del procesamiento del evento. Si tarda más de 10 s, falla o el circuit breaker del proveedor está abierto (ADR-0011), esa cancelación queda sin sugerencia y no se frena a los demás |
 
 ## Paso 6 – Vistas y decisiones
